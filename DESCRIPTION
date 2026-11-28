@@ -25,6 +25,7 @@ Suggests:
     bsicons,
     bslib,
     DT,
+    MASS,
     readxl,
     shiny,
     testthat (>= 3.0.0)

@@ -38,6 +38,26 @@ confusion_accuracy <- function(y, pred) {
        accuracy = sum(diag(confusion)) / sum(confusion))
 }
 
+#' Within-class and total scatter matrices (fast version)
+#'
+#' Sums of squares and cross-products, without any loop over the classes:
+#' W is the cross-product of the data centred on their class mean, and the
+#' total matrix is obtained as T = W + B, where B (between-class) only
+#' involves the K class means.
+#'
+#' @param Z Numeric matrix (n x p).
+#' @param y Factor of length n (no empty level).
+#' @return A list with the p x p matrices `W` and `T`.
+#' @noRd
+scatter_W_T <- function(Z, y) {
+  nk <- tabulate(y, nlevels(y))                  # effectifs des classes
+  M <- rowsum(Z, y) / nk                         # K x p : moyennes des classes
+  W <- crossprod(Z - M[as.integer(y), , drop = FALSE])   # intra-classe
+  g <- colSums(Z) / nrow(Z)                      # moyenne globale
+  B <- crossprod(sweep(M, 2, g) * sqrt(nk))      # inter-classe
+  list(W = W, T = W + B)
+}
+
 #' Model summary
 #'
 #' Internal R6 class gathering the detailed results of a fitted model:
@@ -77,18 +97,35 @@ Summary <- R6::R6Class("Summary",
       # Les tests de Wilks demandent n - K >= p (W inversible). En grande
       # dimension, ils ne sont pas calculés (NULL) plutôt que faux.
       if (n - K >= p) {
-        WT <- calc_W_T(Z, y)
+        WT <- scatter_W_T(Z, y)
 
-        # Test global : lambda de Wilks du modèle + F de Rao
-        private$.wilks <- wilks_test(wilks(WT$W, WT$T, vars), n, p, K)
+        # Décompositions de Cholesky (W = R'R) : elles donnent à la fois les
+        # déterminants et les inverses, sans les recalculer. Si W ou T n'est
+        # pas définie positive (variables colinéaires), on renonce aux tests.
+        RW <- tryCatch(chol(WT$W), error = function(e) NULL)
+        RT <- tryCatch(chol(WT$T), error = function(e) NULL)
+        if (is.null(RW) || is.null(RT)) return(invisible(NULL))
 
-        # Pertinence : ce que chaque variable apporte en plus de toutes les autres
-        tests <- lapply(vars, function(j) {
-          s <- partial_stats(WT$W, WT$T, setdiff(vars, j), j, n, K)
-          data.frame(variable = j, lambda_partial = s$lambda_p,
-                     R2_partial = 1 - s$lambda_p, F = s$F, p_value = s$p_value)
-        })
-        private$.variable_tests <- do.call(rbind, tests)
+        # Test global : lambda de Wilks = det(W) / det(T), puis F de Rao.
+        # det(W) = (produit de la diagonale de R)^2, calculé en logarithme.
+        lambda <- exp(2 * (sum(log(diag(RW))) - sum(log(diag(RT)))))
+        private$.wilks <- wilks_test(lambda, n, p, K)
+
+        # Pertinence : ce que chaque variable apporte en plus de toutes les autres.
+        # Formule directe : lambda partiel de j = (T^-1)_jj / (W^-1)_jj, car
+        # det(W) / det(W sans j) = 1 / (W^-1)_jj (idem pour T). Une seule
+        # inversion de W et de T pour toutes les variables (ordre p^3), au lieu
+        # de deux déterminants par variable (ordre p^4).
+        lambda_p <- diag(chol2inv(RT)) / diag(chol2inv(RW))
+        df1 <- K - 1
+        df2 <- n - K - (p - 1)   # p - 1 autres variables dans le modèle
+        F_stat <- (df2 / df1) * (1 - lambda_p) / lambda_p
+        private$.variable_tests <- data.frame(
+          variable = vars, lambda_partial = lambda_p,
+          R2_partial = 1 - lambda_p, F = F_stat,
+          p_value = stats::pf(F_stat, df1, df2, lower.tail = FALSE),
+          row.names = NULL
+        )
       }
     },
 

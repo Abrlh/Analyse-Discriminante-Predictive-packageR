@@ -177,7 +177,10 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
         stop("After removing rows with missing values, `y` contains fewer ",
              "than 2 classes.", call. = FALSE)
       }
-      check_constant(X[prep$rows, , drop = FALSE])
+      # Une colonne peut devenir constante après le retrait des lignes avec NA
+      if (length(prep$rows) < nrow(X)) {
+        check_constant(X[prep$rows, , drop = FALSE])
+      }
 
       # 4. Effectifs par classe (avertissement si trop petits)
       check_class_sizes(y)

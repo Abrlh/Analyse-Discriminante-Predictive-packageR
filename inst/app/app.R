@@ -166,6 +166,23 @@ app_theme <- bs_add_rules(app_theme, "
 # Traduction française des tableaux DT
 dt_french <- list(url = "//cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json")
 
+# Téléchargement d'un fichier distant (URL) dans un fichier temporaire.
+# Renvoie le chemin local, ou NULL (avec une notification) en cas d'échec.
+download_data <- function(url) {
+  clean <- sub("[?#].*$", "", url)          # sans paramètres (?...) ni ancre (#...)
+  ext <- tools::file_ext(clean)
+  path <- tempfile(fileext = if (nzchar(ext)) paste0(".", ext) else ".txt")
+  ok <- tryCatch({
+    utils::download.file(url, path, mode = "wb", quiet = TRUE)
+    TRUE
+  }, error = function(e) {
+    showNotification(paste("Impossible de télécharger le fichier :",
+                           conditionMessage(e)), type = "error")
+    FALSE
+  })
+  if (ok) path else NULL
+}
+
 # Lecture d'un fichier de données (texte ou xlsx).
 # Renvoie un data.frame, ou NULL (avec une notification) en cas d'échec.
 read_data <- function(path, name, sep, dec) {
@@ -414,9 +431,13 @@ ui <- page_navbar(
                   accept = c(".csv", ".txt", ".tsv", ".xlsx"),
                   buttonLabel = "Parcourir...",
                   placeholder = "Aucun fichier sélectionné"),
-                tags$p(class = "fw-semibold mt-2 mb-2", "Ou un jeu d'exemple"),
-        actionButton("example_iris", "Iris (quantitatif)",
-                     icon = icon("seedling"),
+        textInput("url", "Ou l'adresse (URL) d'un fichier",
+                  placeholder = "https://exemple.org/donnees.txt", width = "100%"),
+        actionButton("load_url", "Charger depuis l'URL", icon = icon("link"),
+                     class = "btn-outline-primary btn-sm w-100 mb-2"),
+        tags$p(class = "fw-semibold mt-2 mb-2", "Ou un jeu d'exemple"),
+        actionButton("example_penguins", "Manchots de Palmer (mixte)",
+                     icon = icon("snowflake"),
                      class = "btn-outline-primary btn-sm w-100 mb-3"),
         radioButtons("sep", "Séparateur (fichiers texte uniquement)",
                      choices = c("Tabulation" = "\t", "Point-virgule" = ";",
@@ -443,7 +464,7 @@ ui <- page_navbar(
                 h3(class = "fw-bold text-body", "Aucune donnée chargée"),
                 p(class = "fs-5 mx-auto mb-0", style = "max-width: 560px;",
                   "Choisissez un fichier dans le panneau de gauche, ou cliquez",
-                  "sur « Iris (quantitatif) » pour essayer avec un jeu d'exemple."))
+                  "sur « Manchots de Palmer » pour essayer avec un jeu d'exemple."))
           ),
           # Après chargement : pastilles et aperçu du tableau
           conditionalPanel(
@@ -770,6 +791,9 @@ ui <- page_navbar(
                   buttonLabel = "Parcourir...",
                   placeholder = "Aucun fichier sélectionné",
                   width = "100%"),
+        actionButton("example_new", "Ou l'exemple : 12 nouveaux manchots",
+                     icon = icon("snowflake"),
+                     class = "btn-outline-primary btn-sm mb-3"),
         # Avant le chargement : explication et colonnes attendues
         conditionalPanel("!output.has_pred_file", uiOutput("pred_file_hint")),
         # Après : bouton de téléchargement et tableau des prédictions
@@ -797,7 +821,7 @@ ui <- page_navbar(
     layout_columns(
       col_widths = breakpoints(md = c(6, 6, 6, 6), lg = c(3, 3, 3, 3)),
       step_card(1, "database", "primary", "Charger les données",
-                "Un fichier texte (tabulation par défaut), CSV ou Excel, ou le jeu d'exemple iris.",
+                "Un fichier texte (tabulation par défaut), CSV ou Excel, ou le jeu d'exemple des manchots de Palmer.",
                 "help_go_data", "Aller aux données"),
       step_card(2, "sliders", "success", "Choisir les variables",
                 "La variable cible, les variables explicatives et, si besoin, des variables illustratives.",
@@ -860,10 +884,31 @@ ui <- page_navbar(
 # ---------------------------------------------------------------------------
 server <- function(input, output, session) {
 
-  # Source des données : "none" au départ, puis "file" ou "iris"
+  # Source des données : "none" au départ, puis "file", "url" ou "penguins"
   source_type <- reactiveVal("none")
   observeEvent(input$file, source_type("file"))
-  observeEvent(input$example_iris, source_type("iris"))
+  observeEvent(input$example_penguins, source_type("penguins"))
+
+  # Chargement par URL : on vérifie l'adresse, puis on la mémorise
+  url_value <- reactiveVal(NULL)
+  observeEvent(input$load_url, {
+    u <- trimws(input$url)
+    if (!grepl("^https?://", u)) {
+      showNotification("Indiquez une adresse qui commence par http:// ou https://.",
+                       type = "error")
+      return()
+    }
+    url_value(u)
+    source_type("url")
+  })
+
+  # Fichier téléchargé une seule fois par adresse (pas à chaque changement
+  # de séparateur)
+  url_path <- reactive({
+    req(url_value())
+    withProgress(message = "Téléchargement du fichier...", value = 0.5,
+                 download_data(url_value()))
+  })
 
   # Données d'apprentissage : selon la dernière source choisie
   data <- reactive({
@@ -874,7 +919,14 @@ server <- function(input, output, session) {
         req(df)
         df
       },
-      iris = datasets::iris,
+      url = {
+        req(url_path())
+        df <- read_data(url_path(), sub("[?#].*$", "", url_value()),
+                        input$sep, input$dec)
+        req(df)
+        df
+      },
+      penguins = ldapred::palmer_penguins,
       req(FALSE)   # "none" : rien n'est encore chargé
     )
   })
@@ -887,7 +939,10 @@ server <- function(input, output, session) {
       span(class = paste("badge rounded-pill fs-6 fw-semibold px-3 py-2", cls), text)
     }
 
-    src <- if (source_type() == "iris") "Exemple : iris" else input$file$name
+    src <- switch(source_type(),
+      penguins = "Exemple : manchots de Palmer",
+      url = basename(sub("[?#].*$", "", url_value())),
+      input$file$name)
     div(class = "d-flex flex-wrap gap-2 mb-3",
       badge(src, "text-bg-dark"),
       badge(paste(nrow(df), "lignes"), "bg-body-tertiary text-body border"),
@@ -1086,7 +1141,10 @@ server <- function(input, output, session) {
   current_settings <- reactive({
     list(
       source = source_type(),
-      file = if (source_type() == "file") list(input$file$datapath, input$sep, input$dec),
+      file = switch(source_type(),
+        file = list(input$file$datapath, input$sep, input$dec),
+        url = list(url_value(), input$sep, input$dec),
+        NULL),
       target = input$target, explanatory = input$explanatory,
       illustrative = input$illustrative, method = input$method,
       selection = input$selection, alpha_in = input$alpha_in,
@@ -1494,10 +1552,23 @@ server <- function(input, output, session) {
   })
 
   # Fichier de nouveaux individus
+  # Source des nouveaux individus : un fichier, ou l'exemple des manchots
+  pred_source <- reactiveVal("none")
+  observeEvent(input$new_file, pred_source("file"))
+  observeEvent(input$example_new, pred_source("example"))
+
   new_data <- reactive({
-    req(input$new_file)
-    df <- read_data(input$new_file$datapath, input$new_file$name,
-                    input$sep, input$dec)
+    df <- switch(pred_source(),
+      file = {
+        req(input$new_file)
+        read_data(input$new_file$datapath, input$new_file$name,
+                  input$sep, input$dec)
+      },
+      example = read_data(
+        system.file("extdata", "palmer_penguins_new.txt", package = "ldapred"),
+        "palmer_penguins_new.txt", "\t", "."),
+      req(FALSE)   # "none" : rien n'est encore chargé
+    )
     req(df)
     df
   })

@@ -187,3 +187,32 @@ test_that("invalid inputs are rejected", {
   expect_error(train_test_split(iris[c(1, 51), 1:4], droplevels(iris$Species[c(1, 51)]),
                                 test_size = 0.1), "empty")
 })
+
+# ---------------------------------------------------------------------------
+# Calculs corrects : comparaison avec la référence MASS::lda()
+# ---------------------------------------------------------------------------
+
+test_that("predictions and probabilities are identical to MASS::lda (iris)", {
+  skip_if_not_installed("MASS")
+  X <- iris[, 1:4]
+  y <- iris$Species
+
+  m <- LDAClassifier$new()$fit(X, y)
+  ref <- predict(MASS::lda(X, y), X)   # priors = proportions des classes
+
+  expect_equal(m$predict(X), ref$class)
+  expect_equal(unname(m$predict_proba(X)), unname(ref$posterior),
+               tolerance = 1e-8)
+})
+
+test_that("results match MASS::lda with categorical predictors (penguins)", {
+  skip_if_not_installed("MASS")
+  df <- stats::na.omit(palmer_penguins)
+
+  m <- LDAClassifier$new()$fit(df[, -1], df$species)
+  ref <- predict(MASS::lda(species ~ ., data = df), df)
+
+  expect_equal(m$predict(df), ref$class)
+  expect_equal(unname(m$predict_proba(df)), unname(ref$posterior),
+               tolerance = 1e-8)
+})

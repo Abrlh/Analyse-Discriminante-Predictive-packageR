@@ -142,9 +142,11 @@ check_dimensions <- function(n, p, K) {
 #' @noRd
 check_constant <- function(X) {
 
-  # Une colonne est constante si elle a au plus 1 valeur distincte (hors NA)
+  # Une colonne est constante si toutes ses valeurs (hors NA) sont égales à
+  # la première. Plus rapide que unique(), qui trie toutes les valeurs.
   is_const <- vapply(X, function(col) {
-    length(unique(col[!is.na(col)])) <= 1
+    v <- col[!is.na(col)]
+    length(v) == 0 || all(v == v[1])
   }, logical(1))
 
   # Arrêt en nommant les colonnes concernées

@@ -184,13 +184,16 @@ of `X`.
 
 ## Variable selection
 
-Three strategies based on Wilks' lambda are available:
+Four strategies are available. The first three are based on Wilks' lambda,
+as in SAS PROC STEPDISC; the fourth is a fast filter for high-dimensional
+data:
 
-| `selection` | Principle | Thresholds used |
+| `selection` | Principle | Parameters used |
 |---|---|---|
 | `"forward"` | Starts with no variable and adds the most significant one while its p-value ≤ `slentry` | `slentry` |
 | `"backward"` | Starts with all variables and removes the least significant one while its p-value > `slstay` | `slstay` |
 | `"stepwise"` | Forward, but a variable that has become non-significant can be removed | `slentry` ≤ `slstay` |
+| `"anova"` | Tests each variable alone with a one-way ANOVA F test and keeps those with p-value ≤ `slentry`, sorted by decreasing F | `slentry`, `max_var` |
 
 ```r
 sel <- LDAClassifier$new(selection = "stepwise", slentry = 0.05, slstay = 0.05)
@@ -201,6 +204,11 @@ sel$selection_history   # one row per step: variable, Wilks' lambda, F, p-value
 
 A categorical variable is kept **as a whole**: if one of its dummies is
 selected, all of them are kept.
+
+With `anova_prefilter = TRUE`, the ANOVA filter is applied **before** a
+forward, backward or stepwise selection, to reduce the number of candidate
+variables in high dimension. `max_var` limits the number of variables kept
+by the filter. The steps of the filter then appear in `selection_history`.
 
 ---
 
@@ -237,6 +245,25 @@ fw$score(split_hd$X_test, split_hd$y_test)
 The selection keeps most of the informative variables and removes the
 noise, which improves the accuracy on the test sample.
 
+The ANOVA filter does not invert any matrix, so it works even when there
+are more variables than observations. It can be used alone, or as a
+pre-filter, after which the classic LDA becomes possible again:
+
+```r
+# ANOVA filter alone: at most 10 variables
+an <- LDAClassifier$new(method = "highdim", selection = "anova", slentry = 0.01,
+                        max_var = 10)
+an$fit(split_hd$X_train, split_hd$y_train)
+an$selected_vars
+
+# ANOVA pre-filter, then stepwise selection, with the classic LDA
+pf <- LDAClassifier$new(selection = "stepwise", slentry = 0.01, slstay = 0.01,
+                        anova_prefilter = TRUE, max_var = 20)
+pf$fit(split_hd$X_train, split_hd$y_train)
+pf$selected_vars
+pf$selection_history   # steps of the filter, then of the stepwise selection
+```
+
 **Bonus: a real example.** The `Khan` data (package `ISLR2`) has 2,308 gene
 expression measurements for 83 tumours of 4 types:
 
@@ -247,6 +274,18 @@ khan <- LDAClassifier$new(method = "highdim")
 khan$fit(as.data.frame(Khan$xtrain), factor(Khan$ytrain))
 khan$score(as.data.frame(Khan$xtest), factor(Khan$ytest))
 ```
+
+On these data, the selection strategies give (accuracy on the 20 test
+tumours):
+
+| Strategy | Genes kept | Test accuracy | Time |
+|---|---|---|---|
+| Forward selection (`method = "highdim"`) | 59 | 100 % | 1.8 s |
+| ANOVA filter alone (`max_var = 50`) | 50 | 95 % | 0.6 s |
+| ANOVA pre-filter (`max_var = 100`) + stepwise | 20 | 100 % | 0.6 s |
+
+The ANOVA pre-filter gives a much smaller model, as accurate and three
+times faster than the forward selection.
 
 ---
 
@@ -305,10 +344,12 @@ The *Prediction* tab also has a button to load the 12 new penguins directly.
 | Argument | Default | Description |
 |---|---|---|
 | `method` | `"classic"` | `"classic"` or `"highdim"` (shrinkage of *W*) |
-| `selection` | `"none"` | `"none"`, `"forward"`, `"backward"` or `"stepwise"` |
+| `selection` | `"none"` | `"none"`, `"forward"`, `"backward"`, `"stepwise"` or `"anova"` |
 | `slentry` | `0.15` | Significance level to enter a variable |
 | `slstay` | `0.15` | Significance level to stay in the model |
 | `max_iter` | `100` | Maximum number of selection steps |
+| `max_var` | `NULL` | Maximum number of variables kept by the ANOVA filter (`NULL`: no limit) |
+| `anova_prefilter` | `FALSE` | Applies the ANOVA filter before a forward, backward or stepwise selection |
 | `shrinkage` | `NULL` | Shrinkage intensity in [0, 1] for `"highdim"` (`NULL`: estimated) |
 
 ### Methods

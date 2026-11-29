@@ -7,6 +7,19 @@
 LDA_high_dim <- R6Class(
   "LDA_high_dim",
   inherit = LDA,
+  public = list(
+    #' @description Print the model and, once fitted, its dimensions and
+    #' the shrinkage intensity.
+    #' @param ... Not used.
+    #' @return The object itself, invisibly.
+    print = function(...) {
+      super$print()
+      if (!is.null(private$lambda)) {
+        cat("shrinkage   =", private$lambda, "\n")
+      }
+      invisible(self)
+    }
+  ),
   active = list(
     #' @field shrinkage_intensity Shrinkage intensity lambda (read-only).
     shrinkage_intensity = function() private$lambda

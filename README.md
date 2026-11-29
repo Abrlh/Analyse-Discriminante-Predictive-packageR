@@ -39,7 +39,12 @@ the package is faster on large data sets (see [Performance](#performance)).
 
 ## Installation
 
-Install the package directly from GitHub with `remotes`:
+**Requirements**: R (>= 3.5). The package contains only R code, so no
+compiler (Rtools) is needed, even on Windows. Choose one of the two
+options below; both end with the same check
+([Check the installation and launch the application](#check-the-installation-and-launch-the-application)).
+
+### Option 1: from GitHub (recommended)
 
 ```r
 install.packages("remotes")
@@ -48,20 +53,55 @@ remotes::install_github("Abrlh/Analyse-Discriminante-Predictive-packageR",
 ```
 
 `dependencies = TRUE` also installs the packages used by the Shiny
-application (`shiny`, `bslib`, `bsicons`, `DT`, `readxl`).
+application (`shiny`, `bslib`, `bsicons`, `DT`, `readxl`). If R offers to
+update other packages, you can answer *None*.
 
-**Offline installation (plan B).** A source archive `ldapred_1.0.0.tar.gz` is
-provided in the repository:
+### Option 2: from the source archive (plan B)
+
+1. Download `ldapred_1.0.0.tar.gz` from the root of the repository (open the
+   file on GitHub, then click *Download raw file*).
+2. An archive does not install the dependencies: install them first, then
+   install the archive, giving the folder where you saved it:
 
 ```r
-install.packages("ldapred_1.0.0.tar.gz", repos = NULL, type = "source")
+# 1. Packages needed by ldapred (R6) and by its Shiny application
+install.packages(c("R6", "shiny", "bslib", "bsicons", "DT", "readxl"))
+
+# 2. The archive: replace path/to/folder with the folder of the file
+install.packages("path/to/folder/ldapred_1.0.0.tar.gz",
+                 repos = NULL, type = "source")
 ```
 
-Then load the package:
+For example, `"C:/Users/yourname/Downloads/ldapred_1.0.0.tar.gz"` on Windows
+or `"~/Downloads/ldapred_1.0.0.tar.gz"` on macOS and Linux. In R, use `/` to
+separate the folders, even on Windows. To pick the file in a dialog box
+instead of typing its path:
+
+```r
+install.packages(file.choose(), repos = NULL, type = "source")
+```
+
+### Check the installation and launch the application
+
+The same for both options:
 
 ```r
 library(ldapred)
+packageVersion("ldapred")   # 1.0.0
+run_app()                   # opens the Shiny application in the browser
 ```
+
+A quick tour of the application (its interface is in French):
+
+1. **Données** tab: click *Manchots de Palmer (mixte)*;
+2. **Variables** tab: choose `species` as the target and the explanatory
+   variables, then click *Entraîner le modèle*;
+3. **Résultats** tab: read the results of the model;
+4. **Prédiction** tab: click *Prédire cet individu*, or
+   *Ou l'exemple : 12 nouveaux manchots* to predict a whole file.
+
+To stop the application, press *Esc* in the R console (or the *Stop* button
+of RStudio).
 
 ---
 
@@ -212,7 +252,10 @@ khan$score(as.data.frame(Khan$xtest), factor(Khan$ytest))
 
 ## The Shiny application
 
+Once the package is installed (see [Installation](#installation)):
+
 ```r
+library(ldapred)
 run_app()
 ```
 

@@ -9,8 +9,8 @@ Description: Predictive linear discriminant analysis for a categorical target
     scikit-learn. Handles numeric and categorical predictors, gives the
     classification functions, a global evaluation of the model (confusion
     matrix, Wilks' lambda with Rao's F test) and the relevance of each
-    variable, and offers stepwise variable selection (forward, backward,
-    stepwise) and a high-dimensional LDA with shrinkage. Includes an
+    variable, and offers variable selection (forward, backward, stepwise,
+    ANOVA filter) and a high-dimensional LDA with shrinkage. Includes an
     interactive Shiny application.
 URL: https://github.com/Abrlh/Analyse-Discriminante-Predictive-packageR
 BugReports: https://github.com/Abrlh/Analyse-Discriminante-Predictive-packageR/issues

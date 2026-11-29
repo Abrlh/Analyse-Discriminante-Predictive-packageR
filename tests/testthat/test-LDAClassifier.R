@@ -216,3 +216,28 @@ test_that("results match MASS::lda with categorical predictors (penguins)", {
   expect_equal(unname(m$predict_proba(df)), unname(ref$posterior),
                tolerance = 1e-8)
 })
+
+
+# ---------------------------------------------------------------------------
+# Grande dimension (simu_highdim : 150 variables dont 5 informatives)
+# ---------------------------------------------------------------------------
+
+test_that("high-dimensional LDA and forward selection work on simu_highdim", {
+  sp <- train_test_split(simu_highdim[, -1], simu_highdim$class, seed = 1)
+
+  # La LDA classique refuse (n - K < p), la grande dimension fonctionne
+  expect_error(LDAClassifier$new()$fit(sp$X_train, sp$y_train),
+               "Not enough observations")
+  hd <- LDAClassifier$new(method = "highdim")$fit(sp$X_train, sp$y_train)
+  expect_true(hd$shrinkage > 0 && hd$shrinkage <= 1)
+  expect_null(hd$wilks)   # tests de Wilks non définis quand n - K < p
+
+  # La sélection forward retrouve les variables informatives
+  fw <- LDAClassifier$new(method = "highdim", selection = "forward",
+                          slentry = 0.01)$fit(sp$X_train, sp$y_train)
+  expect_true(all(c("V001", "V002", "V003", "V004") %in% fw$selected_vars))
+  expect_lt(length(fw$selected_vars), 10)
+
+  # ... et améliore le classement sur l'échantillon test
+  expect_gte(fw$score(sp$X_test, sp$y_test), hd$score(sp$X_test, sp$y_test))
+})

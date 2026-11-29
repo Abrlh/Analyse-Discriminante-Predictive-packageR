@@ -32,6 +32,14 @@
 #'     covariance matrix (Schäfer and Strimmer, 2005).
 #' }
 #'
+#' @section Data sets:
+#' \itemize{
+#'   \item [palmer_penguins]: 344 penguins of three species, with numeric
+#'     and categorical predictors and missing values (main example).
+#'   \item [simu_highdim]: simulated data with more variables than
+#'     observations, for the high-dimensional LDA.
+#' }
+#'
 #' @section Getting started:
 #' See the examples of [LDAClassifier] for a complete workflow on the
 #' `iris` data set.

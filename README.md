@@ -357,6 +357,9 @@ max(abs(ours$predict_proba(df) - predict(ref, df)$posterior))  # ~ 1e-14
 
 ## Performance
 
+Parts 1 and 2 of the benchmark script `dev/benchmark.R` measure the fitting time according to
+the number of observations n (p = 20) and to the number of variables p
+(n = 10,000), for `MASS::lda()`, the LDA alone and the complete `$fit()`.
 Median time on simulated data (3 classes), compared with `MASS::lda()`:
 
 | Data | `MASS::lda()` | ldapred: LDA only | ldapred: complete `$fit()` |
@@ -373,8 +376,27 @@ observations.
 ![Time according to n](dev/benchmark_results/temps_selon_n.png)
 ![Time according to p](dev/benchmark_results/temps_selon_p.png)
 
-The benchmark can be run again with `source("dev/benchmark.R")` (it also
-includes the large real data set Covertype, 581,012 observations).
+**Complete chain.** Median time (3 runs) of `$fit()` from start to end
+(checks, missing values, encoding, selection, LDA and summary), compared
+with the native encoding of R (`model.matrix()`) followed by `MASS::lda()`,
+without selection. The simulated data have 20 numeric and 2 categorical
+variables and 3 classes.
+
+| Data | No selection | Stepwise | `model.matrix()` + `MASS::lda()` |
+|---|---|---|---|
+| Penguins (n = 333, p = 6) | 0.01 s | 0.02 s | < 0.01 s |
+| Simulated (n = 10,000, p = 22) | 0.05 s | 0.07 s | 0.05 s |
+| Simulated (n = 100,000, p = 22) | 0.39 s | 0.52 s | 0.67 s |
+| Simulated (n = 300,000, p = 22) | 1.33 s | 1.79 s | 2.16 s |
+
+The whole chain takes less than a tenth of a second on small data sets and
+grows linearly with n. From 100,000 observations, it is faster than
+`MASS::lda()`, even with the stepwise selection, which adds about a third of
+the time.
+
+All the timings of this section (tables and plots) can be reproduced with
+`source("dev/benchmark.R")`, from the root of the project (parts 1 to 3 of
+the script).
 
 ---
 
@@ -417,20 +439,23 @@ checks  ->  Preprocessor (NA, CategoricalEncoder)  ->  Selection (optional)
 
 ## References
 
-- Rakotomalala R., *Analyse discriminante linéaire prédictive*, course
-  notes, Université Lumière Lyon 2.
+- Rakotomalala R. (2020), *Pratique de l'Analyse Discriminante Linéaire*,
+  version 1.0, Université Lumière Lyon 2,
+  <https://eric.univ-lyon2.fr/ricco/cours/cours/Pratique_Analyse_Discriminante_Lineaire.pdf>.
 - Rao C. R. (1951), An asymptotic expansion of the distribution of Wilks'
   criterion, *Bulletin of the International Statistical Institute*, 33,
   177-180.
 - Schäfer J., Strimmer K. (2005), A shrinkage approach to large-scale
   covariance matrix estimation and implications for functional genomics,
-  *Statistical Applications in Genetics and Molecular Biology*, 4(1).
+  *Statistical Applications in Genetics and Molecular Biology*, 4(1),
+  article 32, <https://doi.org/10.2202/1544-6115.1175>.
 - SAS Institute, *The STEPDISC Procedure*, SAS/STAT User's Guide.
 - Gorman K. B., Williams T. D., Fraser W. R. (2014), Ecological sexual
   dimorphism and environmental variability within a community of Antarctic
-  penguins (genus *Pygoscelis*), *PLoS ONE*, 9(3), e90081.
+  penguins (genus *Pygoscelis*), *PLoS ONE*, 9(3), e90081,
+  <https://doi.org/10.1371/journal.pone.0090081>.
 - Venables W. N., Ripley B. D. (2002), *Modern Applied Statistics with S*,
-  4th edition, Springer (package `MASS`).
+  4th edition, Springer, ISBN 0-387-95457-0 (package `MASS`).
 
 ## License
 

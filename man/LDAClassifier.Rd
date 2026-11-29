@@ -215,7 +215,8 @@ stepwise selection). Default 0.15.}
       \item{\code{anova_prefilter}}{If \code{TRUE}, an ANOVA filter (with \code{slentry} and
 \code{max_var}) is applied before a forward, backward or stepwise
 selection, to reduce the number of candidate variables in high
-dimension. Default \code{FALSE}.}
+dimension. Default \code{FALSE}. Ignored (with a warning) when
+\code{selection} is \code{"none"} or \code{"anova"}.}
       \item{\code{shrinkage}}{Shrinkage intensity of the high-dimensional LDA, in
 [0, 1], or \code{NULL} (default) to estimate it. Ignored when
 \code{method = "classic"}.}
@@ -320,7 +321,9 @@ Rows with missing values contain \code{NA}.
     A list with \code{confusion} (confusion matrix, rows: observed
 classes, columns: predicted classes) and \code{accuracy} (proportion of
 correctly classified observations). Rows that cannot be predicted
-(missing values) are ignored.
+(missing values) are ignored. Observations of a class unknown to the
+model count as errors (with a warning) and get their own row in the
+confusion matrix.
   }
 }
 

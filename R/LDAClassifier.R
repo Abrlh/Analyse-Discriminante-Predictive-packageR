@@ -143,7 +143,8 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #' @param anova_prefilter If `TRUE`, an ANOVA filter (with `slentry` and
     #'   `max_var`) is applied before a forward, backward or stepwise
     #'   selection, to reduce the number of candidate variables in high
-    #'   dimension. Default `FALSE`.
+    #'   dimension. Default `FALSE`. Ignored (with a warning) when
+    #'   `selection` is `"none"` or `"anova"`.
     #' @param shrinkage Shrinkage intensity of the high-dimensional LDA, in
     #'   \[0, 1\], or `NULL` (default) to estimate it. Ignored when
     #'   `method = "classic"`.
@@ -157,6 +158,18 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       # Vérifie que la valeur fait partie des choix autorisés
       private$.method <- match.arg(method)
       private$.selection <- match.arg(selection)
+      # Intensité du shrinkage : NULL (estimée) ou un nombre entre 0 et 1
+      if (!is.null(shrinkage) &&
+          (!is.numeric(shrinkage) || length(shrinkage) != 1 ||
+           is.na(shrinkage) || shrinkage < 0 || shrinkage > 1)) {
+        stop("`shrinkage` must be NULL or a single number in [0, 1].",
+             call. = FALSE)
+      }
+      # Le pré-filtre ANOVA ne sert qu'avant forward, backward ou stepwise
+      if (isTRUE(anova_prefilter) && private$.selection %in% c("none", "anova")) {
+        warning("`anova_prefilter` is ignored when `selection` is \"",
+                private$.selection, "\".", call. = FALSE)
+      }
       # Seuils de la sélection (vérifiés par la classe Selection)
       private$.slentry <- slentry
       private$.slstay <- slstay
@@ -174,8 +187,15 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #' @return The object itself, invisibly (allows chaining).
     fit = function(X, y) {
 
-      # 0. Le modèle n'est considéré entraîné qu'à la toute fin
+      # 0. Le modèle n'est considéré entraîné qu'à la toute fin ;
+      #    on efface les résultats d'un éventuel fit précédent
       private$.is_fitted <- FALSE
+      private$.lda <- NULL
+      private$.summary <- NULL
+      private$.prefilter <- NULL
+      private$.selector <- NULL
+      private$.selected_vars <- NULL
+      private$.classes <- NULL
 
       # 1. Vérifications sur les données brutes
       check_X(X)
@@ -203,8 +223,6 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 
       # 5. Sélection de variables (optionnelle)
       vars <- colnames(Z)
-      private$.prefilter <- NULL
-      private$.selector <- NULL
       if (private$.selection != "none") {
         # Pré-filtre ANOVA (optionnel) : réduit les variables candidates avant
         # une sélection forward, backward ou stepwise (grande dimension)
@@ -304,7 +322,9 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #' @return A list with `confusion` (confusion matrix, rows: observed
     #'   classes, columns: predicted classes) and `accuracy` (proportion of
     #'   correctly classified observations). Rows that cannot be predicted
-    #'   (missing values) are ignored.
+    #'   (missing values) are ignored. Observations of a class unknown to the
+    #'   model count as errors (with a warning) and get their own row in the
+    #'   confusion matrix.
     evaluate = function(X, y) {
       check_fitted(private$.is_fitted)
       check_X(X)
@@ -313,7 +333,16 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 
       # On ignore les lignes non prédites (valeurs manquantes)
       keep <- !is.na(pred)
-      truth <- factor(as.character(y[keep]), levels = private$.classes)
+      # Une classe inconnue du modèle ne peut pas être bien prédite :
+      # ses individus comptent comme des erreurs
+      unknown <- setdiff(unique(as.character(y[keep])), private$.classes)
+      if (length(unknown) > 0) {
+        warning("`y` contains classes unknown to the model (",
+                paste(unknown, collapse = ", "),
+                "); their observations count as errors.", call. = FALSE)
+      }
+      truth <- factor(as.character(y[keep]),
+                      levels = c(private$.classes, unknown))
       pred <- factor(as.character(pred[keep]), levels = private$.classes)
 
       confusion_accuracy(truth, pred)
@@ -370,7 +399,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 
   private = list(
     .method = NULL,         # "classic" ou "highdim"
-    .selection = NULL,      # "none", "forward", "backward" ou "stepwise"
+    .selection = NULL,      # "none", "forward", "backward", "stepwise" ou "anova"
     .preprocessor = NULL,   # objet Preprocessor (codage mémorisé)
     .selector = NULL,       # objet Selection (si sélection demandée)
     .lda = NULL,            # objet LDA entraîné
@@ -481,7 +510,6 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #'   (one column per class, first row = intercept; `NULL` before fitting).
     coefficients = function(value) {
       if (!missing(value)) stop("`coefficients` is read-only.", call. = FALSE)
-      if (is.null(private$.summary)) return(NULL)   # pas encore entraîné
       private$.summary$coefficients
     },
 
@@ -489,7 +517,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #'   (`NULL` for the classic LDA or before fitting).
     shrinkage = function(value) {
       if (!missing(value)) stop("`shrinkage` is read-only.", call. = FALSE)
-      if (is.null(private$.lda) || private$.method != "highdim") return(NULL)
+      if (private$.method != "highdim") return(NULL)
       private$.lda$shrinkage_intensity
     },
 
@@ -512,7 +540,6 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #'   (`NULL` before fitting).
     wilks = function(value) {
       if (!missing(value)) stop("`wilks` is read-only.", call. = FALSE)
-      if (is.null(private$.summary)) return(NULL)
       private$.summary$wilks
     },
 
@@ -520,7 +547,6 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #'   (`NULL` before fitting).
     variable_tests = function(value) {
       if (!missing(value)) stop("`variable_tests` is read-only.", call. = FALSE)
-      if (is.null(private$.summary)) return(NULL)
       private$.summary$variable_tests
     }
   )

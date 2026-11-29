@@ -263,3 +263,29 @@ test_that("ANOVA filter and ANOVA pre-filter work on simu_highdim", {
   expect_true(all(c("V001", "V002", "V003", "V004") %in% pf$selected_vars))
   expect_true(all(c("keep", "add") %in% pf$selection_history$action))
 })
+
+test_that("shrinkage must be NULL or a number in [0, 1]", {
+  expect_error(LDAClassifier$new(method = "highdim", shrinkage = 5), "shrinkage")
+  expect_error(LDAClassifier$new(method = "highdim", shrinkage = "a"), "shrinkage")
+  expect_silent(LDAClassifier$new(method = "highdim", shrinkage = 0.3))
+})
+
+test_that("anova_prefilter is ignored with a warning without stepwise selection", {
+  expect_warning(LDAClassifier$new(anova_prefilter = TRUE), "ignored")
+})
+
+test_that("evaluate counts the classes unknown to the model as errors", {
+  sub <- iris$Species != "virginica"
+  m <- LDAClassifier$new()$fit(iris[sub, 1:4], droplevels(iris$Species[sub]))
+  expect_warning(res <- m$evaluate(iris[, 1:4], iris$Species), "unknown")
+  expect_equal(nrow(res$confusion), 3)
+  expect_lte(res$accuracy, 100 / 150)
+})
+
+test_that("a failed refit leaves no result of the previous model", {
+  m <- LDAClassifier$new()$fit(iris[, 1:4], iris$Species)
+  expect_error(m$fit(iris[, 1:4], factor(rep("a", 150))))
+  expect_false(m$is_fitted)
+  expect_null(m$accuracy)
+  expect_null(m$coefficients)
+})

@@ -1,4 +1,4 @@
-source("selection_test.R")
+source("selection.R")
 
 #' @title Dummy coding of categorical variables
 #'
@@ -14,8 +14,10 @@ source("selection_test.R")
 #' exists, otherwise the reference.
 #'
 #' @examples
-#' X <- data.frame(size = c(1.2, 3.4, 2.2, 0.8),
-#'                 color = c("red", "blue", "red", "green"))
+#' X <- data.frame(
+#'   size = c(1.2, 3.4, 2.2, 0.8),
+#'   color = c("red", "blue", "red", "green")
+#' )
 #' enc <- CategoricalEncoder$new(min_freq = 0)
 #' Z <- enc$fit_transform(X)
 #' enc$output_names

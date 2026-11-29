@@ -33,6 +33,7 @@ Université Lumière Lyon 2.
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-SelectionANOVA-initialize}{\code{SelectionANOVA$new()}}
+    \item \href{#method-SelectionANOVA-print}{\code{SelectionANOVA$print()}}
     \item \href{#method-SelectionANOVA-clone}{\code{SelectionANOVA$clone()}}
   }
 }
@@ -40,7 +41,6 @@ Université Lumière Lyon 2.
 <ul>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit"><a href='../../ldapred/html/Selection.html#method-Selection-fit'><code>Selection$fit()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit_transform"><a href='../../ldapred/html/Selection.html#method-Selection-fit_transform'><code>Selection$fit_transform()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="print"><a href='../../ldapred/html/Selection.html#method-Selection-print'><code>Selection$print()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="summary"><a href='../../ldapred/html/Selection.html#method-Selection-summary'><code>Selection$summary()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="transform"><a href='../../ldapred/html/Selection.html#method-Selection-transform'><code>Selection$transform()</code></a></span></li>
 </ul>
@@ -67,6 +67,28 @@ no limit. Default \code{NULL}.}
   }
   \subsection{Returns}{
     A new \code{SelectionANOVA} object.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-SelectionANOVA-print"></a>}}
+\if{latex}{\out{\hypertarget{method-SelectionANOVA-print}{}}}
+\subsection{\code{SelectionANOVA$print()}}{
+  Print the parameters and, once fitted, the selected variables.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{SelectionANOVA$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
   }
 }
 

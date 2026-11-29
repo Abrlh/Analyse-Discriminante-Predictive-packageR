@@ -673,6 +673,25 @@ SelectionANOVA <- R6Class("SelectionANOVA",
       if (!is.null(max_var)) {
         private$.max_var <- verif_iteration_number(value = max_var, name = "max_var")
       }
+    },
+
+    #' @description
+    #' Print the parameters and, once fitted, the selected variables.
+    #' @param ... Not used.
+    #' @return The object itself, invisibly.
+    print = function(...) {
+      cat(class(self)[1], "\n")
+      cat("slentry =", private$.slentry, "\n")
+      cat("max_var =", if (is.null(private$.max_var)) "none" else private$.max_var, "\n")
+
+      if (!private$.is_fitted) {
+        cat("not fitted yet \n")
+      } else {
+        cat(length(private$.selected), "selected variables :", "\n")
+        cat(paste(private$.selected, collapse = ", "), "\n")
+      }
+
+      invisible(self)
     }
   )
 )

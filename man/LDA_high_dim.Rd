@@ -21,6 +21,7 @@ W is shrunk toward its diagonal (shrinkage of Schäfer and Strimmer, 2005).
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-LDA_high_dim-initialize}{\code{LDA_high_dim$new()}}
+    \item \href{#method-LDA_high_dim-print}{\code{LDA_high_dim$print()}}
     \item \href{#method-LDA_high_dim-clone}{\code{LDA_high_dim$clone()}}
   }
 }
@@ -30,6 +31,7 @@ W is shrunk toward its diagonal (shrinkage of Schäfer and Strimmer, 2005).
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict"><a href='../../ldapred/html/LDA.html#method-LDA-predict'><code>LDA$predict()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict_proba"><a href='../../ldapred/html/LDA.html#method-LDA-predict_proba'><code>LDA$predict_proba()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="scores"><a href='../../ldapred/html/LDA.html#method-LDA-scores'><code>LDA$scores()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="summary"><a href='../../ldapred/html/LDA.html#method-LDA-summary'><code>LDA$summary()</code></a></span></li>
 </ul>
 </details>}}
 \if{html}{\out{<hr>}}
@@ -49,6 +51,29 @@ W is shrunk toward its diagonal (shrinkage of Schäfer and Strimmer, 2005).
 (default) to estimate it (Schäfer and Strimmer, 2005).}
     }
     \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LDA_high_dim-print"></a>}}
+\if{latex}{\out{\hypertarget{method-LDA_high_dim-print}{}}}
+\subsection{\code{LDA_high_dim$print()}}{
+  Print the model and, once fitted, its dimensions and
+the shrinkage intensity.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA_high_dim$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
   }
 }
 

@@ -45,6 +45,8 @@ A matrix (p + 1) x K: the intercept, then one coefficient per variable.}
     \item \href{#method-LDA-predict}{\code{LDA$predict()}}
     \item \href{#method-LDA-predict_proba}{\code{LDA$predict_proba()}}
     \item \href{#method-LDA-scores}{\code{LDA$scores()}}
+    \item \href{#method-LDA-print}{\code{LDA$print()}}
+    \item \href{#method-LDA-summary}{\code{LDA$summary()}}
     \item \href{#method-LDA-clone}{\code{LDA$clone()}}
   }
 }
@@ -146,6 +148,44 @@ A matrix (p + 1) x K: the intercept, then one coefficient per variable.}
   }
   \subsection{Returns}{
     \code{matrix} n x K.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LDA-print"></a>}}
+\if{latex}{\out{\hypertarget{method-LDA-print}{}}}
+\subsection{\code{LDA$print()}}{
+  Print the model and, once fitted, its dimensions.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LDA-summary"></a>}}
+\if{latex}{\out{\hypertarget{method-LDA-summary}{}}}
+\subsection{\code{LDA$summary()}}{
+  Print the class sizes and the coefficients of the
+classification functions.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$summary()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
   }
 }
 

@@ -17,12 +17,14 @@ Class of a basic predictive linear discriminant analysis model.
     \item \href{#method-LDA_classic-clone}{\code{LDA_classic$clone()}}
   }
 }
-\if{html}{\out{<details open><summary>Inherited methods</summary>
+\if{html}{\out{<details><summary>Inherited methods</summary>
 <ul>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="fit"><a href='../../ldapred/html/LDA.html#method-LDA-fit'><code>LDA$fit()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="initialize"><a href='../../ldapred/html/LDA.html#method-LDA-initialize'><code>LDA$initialize()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict_proba"><a href='../../ldapred/html/LDA.html#method-LDA-predict_proba'><code>LDA$predict_proba()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="print"><a href='../../ldapred/html/LDA.html#method-LDA-print'><code>LDA$print()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="scores"><a href='../../ldapred/html/LDA.html#method-LDA-scores'><code>LDA$scores()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="summary"><a href='../../ldapred/html/LDA.html#method-LDA-summary'><code>LDA$summary()</code></a></span></li>
 </ul>
 </details>}}
 \if{html}{\out{<hr>}}

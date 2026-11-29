@@ -7,24 +7,33 @@
 LDA_high_dim <- R6Class(
   "LDA_high_dim",
   inherit = LDA,
-
-  # (1) La porte d'entrée : l'utilisateur peut choisir lambda
   public = list(
     #' @description Create a high-dimensional LDA.
     #' @param shrinkage Shrinkage intensity in \[0, 1\], or `NULL`
     #'   (default) to estimate it (Schäfer and Strimmer, 2005).
     initialize = function(shrinkage = NULL) {
       private$shrinkage <- shrinkage
+    },
+
+    #' @description Print the model and, once fitted, its dimensions and
+    #' the shrinkage intensity.
+    #' @param ... Not used.
+    #' @return The object itself, invisibly.
+    print = function(...) {
+      super$print()
+      if (!is.null(private$lambda)) {
+        cat("shrinkage   =", private$lambda, "\n")
+      }
+      invisible(self)
     }
   ),
-
   active = list(
     #' @field shrinkage_intensity Shrinkage intensity lambda (read-only).
     shrinkage_intensity = function() private$lambda
   ),
 
   private = list(
-    # (2) La case où on range le choix de l'utilisateur (NULL = automatique)
+    # shrinkage: Shrinkage intensity chosen by the user (NULL = estimated).
     shrinkage = NULL,
     # lambda: Shrinkage intensity actually used, between 0 and 1.
     lambda = NULL,
@@ -52,7 +61,7 @@ LDA_high_dim <- R6Class(
       off_diag <- row(W) != col(W)
       denom <- sum(rho[off_diag]^2)
 
-      # (3) La décision : valeur choisie par l'utilisateur, sinon estimation
+      # Shrinkage intensity chosen by the user, otherwise estimated
       if (!is.null(private$shrinkage)) {
         lambda <- private$shrinkage
       } else {

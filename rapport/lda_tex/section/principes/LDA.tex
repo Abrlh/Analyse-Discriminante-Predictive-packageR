@@ -1,0 +1,35 @@
+
+Nous nous sommes principalement appuyés sur deux sources pour réaliser cette partie, \cite{rakotomalala_pratique_adl} et \cite{book}. Nous nous appuyons sur l'approche probabiliste.
+\paragraph{Notation}
+\begin{center}
+	\small
+	\begin{tabular}{@{}lp{0.36\linewidth}lp{0.42\linewidth}@{}}
+		$X$      & matrice                                            & $\omega$          & nouvel individu à classer \\
+		$Y$      & vecteur de variables                               & $X(\omega)$       & vecteur de données de l'individu $\omega$ \\
+		$n$      & nombre d'individus                                 & $y_{k^*}$         & classe de l'individu à classer \\
+		$p$      & nombre de variables                                & $d$               & fonction de classement \\
+		$k$      & nombre de modalités de $Y$                         & $\overline{x}_k$  & vecteur moyenne des individus de la classe $y_k$ \\
+		$K$      & nombre de classes                                  & $\hat{\pi}_k$     & proportion observée de la classe $y_k$ \\
+		$n_k$    & nombre d'individus de la classe $k$                & $W$               & matrice de covariance \\
+		$\pi_k$  & probabilité a priori de la classe $y_k$, $P(Y = y_k)$ & $V_k$          & matrice de variance-covariance estimée pour $y_k$ \\
+	\end{tabular}
+\end{center}
+
+\paragraph{Règle de classement}
+D'après \cite{rakotomalala_pratique_adl} :
+\begin{align*}
+	y_{k^*}   &= \underset{k}{\arg\max}\; d\big(y_k, X(\omega)\big) \\
+	d(y_k, x) &= \ln\hat{\pi}_k - \tfrac{1}{2}\,\overline{x}_k W^{-1} \overline{x}_k^T + \overline{x}_k W^{-1} x^T
+\end{align*}
+avec
+\[
+\hat{\pi}_k = \frac{n_k}{n}, \qquad
+W = \frac{1}{n-K} \sum_{k=1}^{K} (n_k - 1)\, V_k, \qquad
+V_k = \begin{pmatrix} var(x) & cov(x,y_k) \\ cov(x,y_k) & var(y_k) \end{pmatrix}
+\]
+
+\paragraph{Probabilité estimée d'appartenance}
+\[
+\hat{P}(Y = y_k \mid X) = \frac{e^{d(y_k,X)}}{\sum_{c=1}^{K} e^{d(y_c,X)}}
+\]
+C'est la fonction softmax.

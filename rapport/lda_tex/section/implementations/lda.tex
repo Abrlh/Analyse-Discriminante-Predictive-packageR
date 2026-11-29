@@ -1,0 +1,111 @@
+\paragraph{Tests effectués}
+
+La classe \texttt{LDA\_classic} a été implémentée et optimisée avant la classe \texttt{LDA\_high\_dim}.
+Les points que nous avons cherché à optimiser sont :
+\begin{enumerate}
+    \item l'estimation de la matrice de covariance $W$ ;
+    \item l'application de la fonction de classement ;
+    \item le calcul des coefficients des fonctions de classement une seule fois, dans \texttt{fit}, pour que \texttt{predict} se réduise à un produit matriciel.
+\end{enumerate}
+
+Afin de comparer l'efficacité, nous avons utilisé la LDA déjà implémentée par le package \texttt{MASS}~\cite{MASS},
+et le package \texttt{bench}~\cite{bench} pour mesurer les temps d'exécution.
+
+%%
+
+Les annexes~\ref{an:lst:estimate_W} et~\ref{an:lst:estimate_W_test} présentent le code initial du calcul de la matrice de covariance et sa version optimisée (figure~\ref{fig:tps_w_lda}).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/temps-estimate-W-iris.pdf}
+    \caption{Temps médian d'exécution du calcul de la matrice de covariance $W$ sur le jeu de données Iris, pour la version initiale et la version optimisée, sur 100 itérations.}
+    \label{fig:tps_w_lda}
+\end{figure}
+
+%%
+
+Nous avons comparé le temps d'exécution de la méthode \texttt{fit()} de nos deux classes (classique et haute dimension) à celui de la méthode correspondante de \texttt{MASS} (figure~\ref{fig:tps_fit_lda}).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/temps-fit-iris.pdf}
+    \caption{Temps médian d'exécution de la méthode \texttt{fit} sur le jeu de données Iris pour \texttt{LDA\_classic}, \texttt{LDA\_high\_dim} et \texttt{MASS::lda}, sur 100 itérations.}
+    \label{fig:tps_fit_lda}
+\end{figure}
+
+Les annexes~\ref{an:lst:d} et~\ref{an:lst:d_test} présentent le code initial de la fonction de classement et sa version optimisée.
+Enfin, les coefficients des fonctions de classement sont calculés une seule fois dans \texttt{fit()} : la méthode \texttt{predict()} se réduit alors à un produit matriciel. C'est la version utilisée par défaut.
+La figure~\ref{fig:predict_lda} compare ces trois variantes de \texttt{predict()}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/temps-predict-iris.pdf}
+    \caption{Temps médian de prédiction d'un individu du jeu de données Iris avec la fonction de classement initiale (\texttt{d\_test}), la fonction optimisée (\texttt{d}), les coefficients, \texttt{LDA\_high\_dim} et \texttt{MASS::lda}, sur 1000 itérations.}
+    \label{fig:predict_lda}
+\end{figure}
+
+Finalement, nous avons comparé les temps d'exécution totaux (\texttt{fit} + \texttt{predict}) avec les versions utilisées par défaut : estimation optimisée de $W$ et prédiction par les coefficients (figure~\ref{fig:temps-total}).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/temps-total-iris.pdf}
+        \caption{Iris ($n = 150$, $p = 4$) : médiane sur 100 répétitions.}
+        \label{fig:temps-total-iris}
+    \end{subfigure}
+
+    \bigskip
+
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/temps-total-grande-dim.pdf}
+        \caption{Données simulées en grande dimension ($n = 60$, $p = 200$) : médiane sur 50 répétitions.}
+        \label{fig:temps-total-grande-dim}
+    \end{subfigure}
+
+    \caption{Temps d'exécution total (ajustement sur le jeu d'entraînement, puis prédiction du jeu de test) de chaque modèle. En grande dimension, \texttt{LDA\_classic} n'apparaît pas, car $W$ n'est pas inversible.}
+    \label{fig:temps-total}
+\end{figure}
+
+
+\paragraph{Résultats obtenus}
+
+En dehors du temps de calcul, les résultats obtenus sur le jeu de données Iris ont été comparés avec ceux du package \texttt{MASS}.
+Le tableau~\ref{tab:comparaison_mass} présente les taux de bonne classification, l'accord avec \texttt{MASS}, l'écart maximal constaté entre les probabilités, ainsi qu'une remarque sur les éventuels paramètres.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{lrrrl}
+		\hline
+		Modèle & Bonne classif. & Accord MASS & Écart max. proba & Remarque \\
+		\hline
+		\texttt{LDA\_classic} (\texttt{d\_test})  & 97,8 \% & 100 \% & --                      & version initiale \\
+		\texttt{LDA\_classic} (\texttt{d})        & 97,8 \% & 100 \% & --                      & version optimisée \\
+		\texttt{LDA\_classic} (coefficients)      & 97,8 \% & 100 \% & $1{,}0 \times 10^{-14}$ & par défaut \\
+		\texttt{LDA\_high\_dim}                   & 97,8 \% & 100 \% & $0{,}075$               & $\lambda = 0{,}049$ \\
+		\texttt{MASS::lda}                        & 97,8 \% & --     & --                      & référence \\
+		\hline
+	\end{tabular}
+	\caption{Comparaison avec \texttt{MASS::lda} sur le jeu de test d'Iris (45 individus). L'accord est la part d'individus classés dans la même classe que \texttt{MASS}. L'écart maximal est la plus grande différence, en valeur absolue, entre les probabilités d'appartenance du modèle et celles de \texttt{MASS}. Les probabilités (\texttt{predict\_proba}) sont toujours calculées à partir des coefficients, d'où l'absence d'écart pour \texttt{d} et \texttt{d\_test}.}
+	\label{tab:comparaison_mass}
+\end{table}
+
+
+\paragraph{Interprétations}
+Il est important de noter que, même si ces tests ont été réalisés sur plusieurs itérations,
+leurs résultats sont sujets à changement d'une exécution à l'autre.
+Les temps mesurés étant très faibles (de la centaine de $\mu$s à quelques ms), cela n'a rien d'étonnant.
+Si nous nous intéressons aux temps d'exécution totaux (figure~\ref{fig:temps-total}), le package \texttt{MASS} et notre package se trouvent dans le même ordre de grandeur.
+
+Quelques résultats valent cependant la peine d'être commentés :
+toutes les méthodes qui ont été optimisées (l'estimation de la matrice $W$ en figure~\ref{fig:tps_w_lda} et les différentes variantes de la méthode \texttt{predict()} en figure~\ref{fig:predict_lda}) ont eu un effet positif sur le temps d'exécution.
+
+ Sur Iris, \texttt{LDA\_classic} donne exactement les mêmes classes et les mêmes probabilités que \texttt{MASS}. 
+ \texttt{LDA\_high\_dim} prédit les mêmes classes,
+ mais ses probabilités diffèrent légèrement, car le shrinkage modifie $W$. 
+ Son intérêt n'est pas la vitesse : son \texttt{fit} est un peu plus lent, 
+ à cause du calcul de $\lambda$. 
+ Elle fonctionne en grande dimension ($p > n$), 
+ là où \texttt{LDA\_classic} échoue car elle ne peut pas inverser $W$.
+ 
+ Ces mesures restent limitées par la petite taille d'Iris : un jeu de données plus grand permettrait de mieux évaluer le gain de la vectorisation.

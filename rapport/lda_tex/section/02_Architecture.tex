@@ -1,0 +1,51 @@
+\section{Modélisation} \label{sec:model}
+%Il doit décrire également l’architecture de votre programme, modules R, fonctions, détail des
+%objets générés, 
+\subsection{Diagramme de classes}
+Tout en suivant les demandes du cahier des charges, nous avons prévu un diagramme de classes cohérent avec la programmation orientée objet, il se trouve en annexe~\ref{an:fig:dc}.
+
+Cette modélisation a été pensée afin de nous permettre de simplifier l'ajout de toute nouvelle fonctionnalité.
+
+
+\subsection{Utilisation}
+Le package s'installe directement depuis le dépôt GitHub, ou depuis l'archive fournie à la racine du dépôt (procédure détaillée dans le README).
+
+\begin{lstlisting}
+install.packages("remotes")    # if not already installed
+remotes::install_github("Abrlh/Analyse-Discriminante-Predictive-packageR",
+                        dependencies = TRUE)
+\end{lstlisting}
+
+L'utilisateur ne manipule qu'une seule classe, \texttt{LDAClassifier}, qui orchestre toutes les autres (annexe~\ref{an:fig:dc}). Elle vérifie les entrées, confie les données à \texttt{Preprocessor}, qui retire les lignes incomplètes et délègue l'encodage à \texttt{CategoricalEncoder}, lance la sélection si elle est demandée, ajuste la LDA puis évalue le modèle avec \texttt{Summary}. Les nouveaux individus suivent les mêmes transformations. Le code ci-dessous illustre cette chaîne complète sur les manchots de Palmer, fournis avec le package.
+
+\begin{lstlisting}
+library(ldapred)
+sp <- train_test_split(palmer_penguins[, -1], palmer_penguins$species, seed = 1)
+model <- LDAClassifier$new(selection = "stepwise")
+model$fit(sp$X_train, sp$y_train)     # encoding, selection, LDA
+model$summary()                       # confusion, Wilks, partial F, coefficients
+model$predict_proba(sp$X_test)        # membership probabilities
+\end{lstlisting}
+
+Une fois entraîné, l'objet expose ses résultats en lecture seule, comme \texttt{coefficients}, \texttt{confusion}, \texttt{wilks}, \texttt{variable\_tests} ou \texttt{selection\_history}, directement réutilisables. L'application Shiny, intégrée au package, se lance simplement avec \texttt{run\_app()} et permet de parcourir toute cette chaîne sans écrire de code, du chargement des données à la prédiction de nouveaux individus.
+
+\paragraph{Temps de la chaîne complète} Le tableau~\ref{tab:chaine} mesure \texttt{fit()} du début à la fin (vérifications, encodage, sélection, LDA et résumé), face à \texttt{model.matrix} suivi de \texttt{MASS::lda}, sans sélection. Les données simulées comptent 20 variables numériques, 2 catégorielles et 3 classes.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\hline
+Jeu de données & Sans sélection & Stepwise & MASS \\
+\hline
+Penguins ($n = 333$, $p = 6$) & 0,01 & 0,02 & $< 0{,}01$ \\
+Simulé ($n = 10\,000$, $p = 22$) & 0,05 & 0,07 & 0,05 \\
+Simulé ($n = 100\,000$, $p = 22$) & 0,39 & 0,52 & 0,67 \\
+Simulé ($n = 300\,000$, $p = 22$) & 1,33 & 1,79 & 2,16 \\
+\hline
+\end{tabular}
+\caption{Temps médian en secondes, sur 3 exécutions.}
+\label{tab:chaine}
+\end{table}
+
+La chaîne entière tient en moins d'un dixième de seconde sur les petits jeux, puis son temps croît linéairement avec $n$. À partir de $100\,000$ individus, elle devient plus rapide que \texttt{MASS::lda}, même avec la sélection stepwise, qui ajoute environ un tiers du temps.

@@ -1,0 +1,25 @@
+
+\section{État de l'art et choix effectués} \label{sec:ea}
+% Il doit indiquer les formules, stratégies, algorithmes utilisés pour produire les
+%résultats. 
+\subsection{Cahier des charges}
+Les demandes auxquelles nous avons répondu :
+un package permettant de réaliser une LDA en R, orienté objet suivant la norme R6. 
+Les méthodes demandées : fit(X,y), predict(X), print(), summary().
+Une stratégie pour intégrer des variables explicatives catégorielles, et une sélection de variables.
+Une application R SHINY complète qui permet de présenter le travail réalisé.
+
+Pour présenter le travail réalisé, 
+nous allons dans un premier temps présenter les formules 
+et les principes théoriques retenus avant de parler de l'implémentation du package.
+
+\subsection{Principes mobilisés} \label{subsec:formules}
+\subsubsection{Sélection de variables}
+\input{section/principes/selecvar.tex}
+
+\subsubsection{Variables catégorielles}
+\input{section/principes/encodage.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{LDA}
+\input{section/principes/LDA.tex}

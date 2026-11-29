@@ -122,7 +122,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 
   public = list(
 
-    # Constructeur ***
+    # Constructor ***
 
     #' @description Create a new classifier.
     #' @param method LDA variant: `"classic"` (default) or `"highdim"`
@@ -155,22 +155,22 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
                           slentry = 0.15, slstay = 0.15, max_iter = 100,
                           max_var = NULL, anova_prefilter = FALSE,
                           shrinkage = NULL) {
-      # Vérifie que la valeur fait partie des choix autorisés
+      # Checks that the value is one of the allowed choices
       private$.method <- match.arg(method)
       private$.selection <- match.arg(selection)
-      # Intensité du shrinkage : NULL (estimée) ou un nombre entre 0 et 1
+      # Shrinkage intensity: NULL (estimated) or a number between 0 and 1
       if (!is.null(shrinkage) &&
           (!is.numeric(shrinkage) || length(shrinkage) != 1 ||
            is.na(shrinkage) || shrinkage < 0 || shrinkage > 1)) {
         stop("`shrinkage` must be NULL or a single number in [0, 1].",
              call. = FALSE)
       }
-      # Le pré-filtre ANOVA ne sert qu'avant forward, backward ou stepwise
+      # The ANOVA pre-filter is only used before forward, backward or stepwise
       if (isTRUE(anova_prefilter) && private$.selection %in% c("none", "anova")) {
         warning("`anova_prefilter` is ignored when `selection` is \"",
                 private$.selection, "\".", call. = FALSE)
       }
-      # Seuils de la sélection (vérifiés par la classe Selection)
+      # Selection thresholds (checked by the Selection class)
       private$.slentry <- slentry
       private$.slstay <- slstay
       private$.max_iter <- max_iter
@@ -179,7 +179,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       private$.shrinkage <- shrinkage
     },
 
-    # Methode fit ***
+    # Method fit ***
 
     #' @description Fit the model on training data.
     #' @param X Data frame of predictors (numeric and/or categorical columns).
@@ -187,8 +187,8 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #' @return The object itself, invisibly (allows chaining).
     fit = function(X, y) {
 
-      # 0. Le modèle n'est considéré entraîné qu'à la toute fin ;
-      #    on efface les résultats d'un éventuel fit précédent
+      # 0. The model is considered fitted only at the very end;
+      #    the results of a previous fit are cleared
       private$.is_fitted <- FALSE
       private$.lda <- NULL
       private$.summary <- NULL
@@ -197,35 +197,35 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       private$.selected_vars <- NULL
       private$.classes <- NULL
 
-      # 1. Vérifications sur les données brutes
+      # 1. Checks on the raw data
       check_X(X)
       check_y(y, X)
       check_constant(X)
 
-      # 2. Codage des données (retire les lignes avec NA)
+      # 2. Encoding of the data (removes the rows with NA)
       private$.preprocessor <- Preprocessor$new()
       prep <- private$.preprocessor$fit_transform(X)
       Z <- prep$Z
 
-      # 3. y aligné sur les lignes gardées, puis retrait des modalités vides
+      # 3. y aligned on the kept rows, then empty levels dropped
       y <- droplevels(y[prep$rows])
       if (nlevels(y) < 2) {
         stop("After removing rows with missing values, `y` contains fewer ",
              "than 2 classes.", call. = FALSE)
       }
-      # Une colonne peut devenir constante après le retrait des lignes avec NA
+      # A column may become constant once the rows with NA are removed
       if (length(prep$rows) < nrow(X)) {
         check_constant(X[prep$rows, , drop = FALSE])
       }
 
-      # 4. Effectifs par classe (avertissement si trop petits)
+      # 4. Class sizes (warning if too small)
       check_class_sizes(y)
 
-      # 5. Sélection de variables (optionnelle)
+      # 5. Variable selection (optional)
       vars <- colnames(Z)
       if (private$.selection != "none") {
-        # Pré-filtre ANOVA (optionnel) : réduit les variables candidates avant
-        # une sélection forward, backward ou stepwise (grande dimension)
+        # ANOVA pre-filter (optional): reduces the candidate variables before
+        # a forward, backward or stepwise selection (high dimension)
         if (private$.anova_prefilter && private$.selection != "anova") {
           private$.prefilter <- SelectionANOVA$new(slentry = private$.slentry,
                                                    max_var = private$.max_var)
@@ -238,41 +238,41 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
         private$.selector <- private$new_selector()
         private$.selector$fit(Z[, vars, drop = FALSE], y)
         vars <- private$.selector$selected
-        # Stratégie catégorielle : variable gardée en entier si une indicatrice est retenue
+        # Categorical strategy: a variable is kept whole if one of its dummies is selected
         vars <- private$complete_dummies(vars)
         if (length(vars) == 0) {
           stop("No variable was selected.", call. = FALSE)
         }
       }
 
-      # 6. Assez d'individus pour la LDA classique
+      # 6. Enough observations for the classic LDA
       if (private$.method == "classic") {
         check_dimensions(n = nrow(Z), p = length(vars), K = nlevels(y))
       }
 
-      # 7. Entraînement de la LDA choisie
+      # 7. Fit of the chosen LDA
       private$.lda <- private$new_lda()
       private$.lda$fit(Z[, vars, drop = FALSE], y)
 
-      # 8. Mémorisation des informations du modèle
+      # 8. Information on the model is stored
       private$.selected_vars <- vars
       private$.classes <- levels(y)
       private$.n <- nrow(Z)
       private$.n_vars <- ncol(X)
       private$.class_counts <- table(y)
 
-      # 9. Résumé du modèle (évaluation sur les données d'apprentissage)
+      # 9. Summary of the model (evaluation on the training data)
       pred_train <- private$.lda$predict(Z[, vars, drop = FALSE])
       private$.summary <- Summary$new(Z = Z[, vars, drop = FALSE], y = y,
                                       pred = pred_train, lda = private$.lda)
 
-      # 10. Le modèle est entraîné seulement si tout a réussi
+      # 10. The model is fitted only if every step succeeded
       private$.is_fitted <- TRUE
 
       invisible(self)
     },
 
-    # Methode predict ***
+    # Method predict ***
 
     #' @description Predict the class of new observations.
     #' @param X Data frame containing the variables used for fitting (extra
@@ -282,17 +282,17 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     predict = function(X) {
       prep <- private$prepare(X)
 
-      # Résultat de la taille de X, rempli de NA par défaut
+      # Result of the size of X, filled with NA by default
       out <- factor(rep(NA_character_, nrow(X)), levels = private$.classes)
 
-      # Prédictions placées aux lignes complètes
+      # Predictions placed at the complete rows
       if (length(prep$rows) > 0) {
         out[prep$rows] <- as.character(private$.lda$predict(prep$Z))
       }
       out
     },
 
-    # Methode predict_proba ***
+    # Method predict_proba ***
 
     #' @description Posterior class membership probabilities.
     #' @param X Data frame containing the variables used for fitting (extra
@@ -302,11 +302,11 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     predict_proba = function(X) {
       prep <- private$prepare(X)
 
-      # Matrice de la taille de X, remplie de NA par défaut
+      # Matrix of the size of X, filled with NA by default
       P <- matrix(NA_real_, nrow = nrow(X), ncol = length(private$.classes),
                   dimnames = list(NULL, private$.classes))
 
-      # Probabilités placées aux lignes complètes, colonnes dans l'ordre des classes
+      # Probabilities placed at the complete rows, columns in the order of the classes
       if (length(prep$rows) > 0) {
         P_lda <- private$.lda$predict_proba(prep$Z)
         P[prep$rows, ] <- P_lda[, private$.classes, drop = FALSE]
@@ -314,7 +314,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       P
     },
 
-    # Methode evaluate ***
+    # Method evaluate ***
 
     #' @description Evaluate the model on new data (e.g. a test sample).
     #' @param X Data frame containing the variables used for fitting.
@@ -331,10 +331,10 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       check_y(y, X)
       pred <- self$predict(X)
 
-      # On ignore les lignes non prédites (valeurs manquantes)
+      # Rows that are not predicted (missing values) are ignored
       keep <- !is.na(pred)
-      # Une classe inconnue du modèle ne peut pas être bien prédite :
-      # ses individus comptent comme des erreurs
+      # A class unknown to the model cannot be predicted correctly:
+      # its observations count as errors
       unknown <- setdiff(unique(as.character(y[keep])), private$.classes)
       if (length(unknown) > 0) {
         warning("`y` contains classes unknown to the model (",
@@ -348,7 +348,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       confusion_accuracy(truth, pred)
     },
 
-    # Methode score ***
+    # Method score ***
 
     #' @description Proportion of correctly classified observations on new
     #'   data (e.g. a test sample).
@@ -360,7 +360,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       self$evaluate(X, y)$accuracy
     },
 
-    # Methode print ***
+    # Method print ***
 
     #' @description Print a short description of the model.
     #' @param ... Unused.
@@ -370,7 +370,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       cat("  Method    :", private$.method, "\n")
       cat("  Selection :", private$.selection, "\n")
 
-      # Avant le fit : on s'arrête là (print ne doit jamais planter)
+      # Before the fit: stop here (print must never fail)
       if (!private$.is_fitted) {
         cat("  Status    : not fitted yet\n")
         return(invisible(self))
@@ -385,7 +385,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       invisible(self)
     },
 
-    # Methode summary ***
+    # Method summary ***
 
     #' @description Print a detailed summary of the fitted model.
     #' @param ... Unused.
@@ -398,28 +398,28 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
   ),
 
   private = list(
-    .method = NULL,         # "classic" ou "highdim"
-    .selection = NULL,      # "none", "forward", "backward", "stepwise" ou "anova"
-    .preprocessor = NULL,   # objet Preprocessor (codage mémorisé)
-    .selector = NULL,       # objet Selection (si sélection demandée)
-    .lda = NULL,            # objet LDA entraîné
-    .selected_vars = NULL,  # colonnes de Z utilisées par la LDA
-    .classes = NULL,        # modalités de y
-    .n = NULL,              # nombre d'individus utilisés
-    .n_vars = NULL,         # nombre de variables d'origine
-    .class_counts = NULL,   # effectifs par classe
-    .summary = NULL,        # objet Summary (créé à la fin du fit)
+    .method = NULL,         # "classic" or "highdim"
+    .selection = NULL,      # "none", "forward", "backward", "stepwise" or "anova"
+    .preprocessor = NULL,   # Preprocessor object (stored encoding)
+    .selector = NULL,       # Selection object (if a selection is requested)
+    .lda = NULL,            # fitted LDA object
+    .selected_vars = NULL,  # columns of Z used by the LDA
+    .classes = NULL,        # levels of y
+    .n = NULL,              # number of observations used
+    .n_vars = NULL,         # number of original variables
+    .class_counts = NULL,   # class sizes
+    .summary = NULL,        # Summary object (created at the end of the fit)
     .is_fitted = FALSE,
-    .slentry = NULL,        # seuil d'entrée de la sélection
-    .slstay = NULL,         # seuil de maintien de la sélection
-    .max_iter = NULL,       # nombre maximal d'itérations de la sélection
-    .max_var = NULL,        # nombre maximal de variables du filtre ANOVA
-    .anova_prefilter = FALSE, # pré-filtre ANOVA avant la sélection ?
-    .prefilter = NULL,      # objet SelectionANOVA du pré-filtre (si utilisé)
-    .shrinkage = NULL,      # intensité du shrinkage (LDA grande dimension)
+    .slentry = NULL,        # significance level to enter
+    .slstay = NULL,         # significance level to stay
+    .max_iter = NULL,       # maximum number of iterations of the selection
+    .max_var = NULL,        # maximum number of variables of the ANOVA filter
+    .anova_prefilter = FALSE, # ANOVA pre-filter before the selection?
+    .prefilter = NULL,      # SelectionANOVA object of the pre-filter (if used)
+    .shrinkage = NULL,      # shrinkage intensity (high-dimensional LDA)
 
-    # Code commun à predict() et predict_proba() :
-    # vérifie, code les nouvelles données et garde les colonnes du modèle
+    # Code shared by predict() and predict_proba():
+    # checks and encodes the new data, then keeps the columns of the model
     prepare = function(X) {
       check_fitted(private$.is_fitted)
       check_X(X)
@@ -428,20 +428,20 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       prep
     },
 
-    # Stratégie pour les variables catégorielles : une variable est gardée
-    # en entier dès qu'au moins une de ses indicatrices a été sélectionnée.
+    # Strategy for the categorical variables: a variable is kept whole
+    # as soon as at least one of its dummies has been selected.
     complete_dummies = function(vars) {
-      for (dummies in private$.preprocessor$dummies) {   # indicatrices de chaque variable
+      for (dummies in private$.preprocessor$dummies) {   # dummies of each variable
         if (any(dummies %in% vars)) {
-          vars <- union(vars, dummies)            # on ajoute celles qui manquent
+          vars <- union(vars, dummies)            # the missing ones are added
         }
       }
-      # Remet les colonnes dans l'ordre de la matrice codée
+      # Puts the columns back in the order of the encoded matrix
       intersect(private$.preprocessor$feature_names, vars)
     },
 
-    # Crée l'objet LDA correspondant à la méthode choisie.
-    # Le shrinkage ne concerne que la LDA grande dimension.
+    # Creates the LDA object of the chosen method.
+    # The shrinkage only applies to the high-dimensional LDA.
     new_lda = function() {
       switch(private$.method,
         classic = LDA_classic$new(),
@@ -449,7 +449,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       )
     },
 
-    # Crée l'objet de sélection correspondant à la stratégie choisie.
+    # Creates the selection object of the chosen strategy.
     new_selector = function() {
       if (private$.selection == "anova") {
         return(SelectionANOVA$new(slentry = private$.slentry,
@@ -496,7 +496,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     selection_history = function(value) {
       if (!missing(value)) stop("`selection_history` is read-only.", call. = FALSE)
       if (is.null(private$.selector)) return(NULL)
-      # Étapes du pré-filtre ANOVA (s'il y en a un), puis de la sélection
+      # Steps of the ANOVA pre-filter (if any), then of the selection
       rbind(private$.prefilter$history, private$.selector$history)
     },
 
@@ -553,7 +553,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 )
 
 # ---------------------------------------------------------------------------
-# Découpage apprentissage / test
+# Training / test split
 # ---------------------------------------------------------------------------
 
 #' Split data into a training sample and a test sample
@@ -592,7 +592,7 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 #' @export
 train_test_split <- function(X, y, test_size = 0.3, seed = NULL, stratify = TRUE) {
 
-  # Vérification des entrées
+  # Checks of the inputs
   check_X(X)
   check_y(y, X)
   if (!is.numeric(test_size) || length(test_size) != 1 ||
@@ -601,12 +601,12 @@ train_test_split <- function(X, y, test_size = 0.3, seed = NULL, stratify = TRUE
          call. = FALSE)
   }
 
-  # Graine aléatoire (reproductibilité)
+  # Random seed (reproducibility)
   if (!is.null(seed)) set.seed(seed)
 
   n <- nrow(X)
   if (isTRUE(stratify)) {
-    # Tirage séparé dans chaque classe : mêmes proportions dans les deux échantillons
+    # Separate sampling in each class: same proportions in both samples
     groups <- split(seq_len(n), y)
     test_index <- unlist(lapply(groups, function(i) {
       i[sample.int(length(i), round(length(i) * test_size))]
@@ -616,7 +616,7 @@ train_test_split <- function(X, y, test_size = 0.3, seed = NULL, stratify = TRUE
   }
   test_index <- sort(test_index)
 
-  # Les deux échantillons doivent contenir au moins un individu
+  # Both samples must contain at least one observation
   if (length(test_index) == 0 || length(test_index) == n) {
     stop("The test sample would be empty or contain all observations. ",
          "Change `test_size`.", call. = FALSE)

@@ -4,21 +4,14 @@
 \alias{SelectionForward}
 \title{Forward variable selection (STEPDISC)}
 \description{
-Forward selection of variables for linear discriminant analysis,
-based on Wilks' lambda and the partial F test, as in SAS
-PROC STEPDISC (METHOD = FORWARD).
+Forward selection based on Wilks' lambda and the partial F test,
+as in SAS PROC STEPDISC (METHOD = FORWARD).
 }
 \details{
-Starting from an empty set, each iteration takes, among the variables
-not yet selected, the one with the largest partial F. It enters if its
-p-value is lower than or equal to \code{slentry}. Otherwise the selection
-stops. A variable that has entered is never removed, so \code{slstay} is
-not used.
-
-The selection also stops when every variable is selected or after
-\code{max_iter} iterations. Variables whose partial F cannot be computed
-(constant variable, variable collinear with the selected ones) are
-ignored.
+From an empty set, each iteration adds the variable with the largest
+partial F if its p-value is <= \code{slentry}, otherwise it stops. No
+variable is removed, so \code{slstay} is not used. Constant or collinear
+variables are ignored.
 }
 \examples{
 sel <- SelectionForward$new(slentry = 0.15)

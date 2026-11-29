@@ -286,6 +286,7 @@ label_info <- function(label, info) {
 method_labels <- c(classic = "Classique", highdim = "Grande dimension")
 selection_labels <- c(none = "Aucune", forward = "Ascendante (forward)",
                       backward = "Descendante (backward)",
+                      anova = "Filtre ANOVA (grande dimension)",
                       stepwise = "Pas à pas (stepwise)")
 
 # Carte d'aide affichée à la place d'un contenu vide
@@ -566,16 +567,17 @@ ui <- page_navbar(
               )
             ),
             selectInput("selection", label_info("Sélection de variables",
-                          "Ascendante : ajoute une à une les variables les plus significatives. Descendante : part de toutes les variables et retire les moins significatives. Pas à pas : ascendante, avec possibilité de retirer une variable devenue non significative."),
+                          "Ascendante : ajoute une à une les variables les plus significatives. Descendante : part de toutes les variables et retire les moins significatives. Pas à pas : ascendante, avec possibilité de retirer une variable devenue non significative. Filtre ANOVA : garde les variables qui séparent le mieux les classes, chacune prise seule (rapide, pour la grande dimension)."),
                         choices = c("Aucune" = "none",
                                     "Ascendante (forward)" = "forward",
                                     "Descendante (backward)" = "backward",
-                                    "Pas à pas (stepwise)" = "stepwise"),
+                                    "Pas à pas (stepwise)" = "stepwise",
+                                    "Filtre ANOVA (grande dimension)" = "anova"),
                         width = "100%"),
 
-            # Seuil d'entrée : sélections forward et stepwise
+            # Seuil d'entrée : sélections forward, stepwise et filtre ANOVA
             conditionalPanel(
-              "input.selection == 'forward' || input.selection == 'stepwise'",
+              "input.selection == 'forward' || input.selection == 'stepwise' || input.selection == 'anova'",
               sliderInput("alpha_in", label_info("Seuil d'entrée",
                             "Une variable entre dans le modèle si la p-value de son test F partiel est inférieure à ce seuil."),
                           min = 0.01, max = 1, value = 0.15, step = 0.01,
@@ -589,12 +591,23 @@ ui <- page_navbar(
                           min = 0.01, max = 1, value = 0.15, step = 0.01,
                           width = "100%")
             ),
-            # Nombre maximal d'itérations : toutes les méthodes de sélection
+            # Nombre maximal d'itérations : forward, backward et stepwise
             conditionalPanel(
-              "input.selection != 'none'",
+              "input.selection == 'forward' || input.selection == 'backward' || input.selection == 'stepwise'",
               numericInput("max_iter", label_info("Nombre maximal d'itérations",
                              "Sécurité : la sélection s'arrête si elle atteint ce nombre d'étapes."),
-                           value = 100, min = 1, step = 1, width = "100%")
+                           value = 100, min = 1, step = 1, width = "100%"),
+              checkboxInput("anova_prefilter",
+                label_info("Pré-filtre ANOVA (grande dimension)",
+                  "Avant la sélection, un filtre ANOVA garde les variables qui séparent le mieux les classes, chacune prise seule. Utile quand il y a beaucoup de variables."),
+                value = FALSE)
+            ),
+            # Nombre maximal de variables : filtre ANOVA (seul ou en pré-filtre)
+            conditionalPanel(
+              "input.selection == 'anova' || ((input.selection == 'forward' || input.selection == 'backward' || input.selection == 'stepwise') && input.anova_prefilter)",
+              numericInput("max_var", label_info("Nombre maximal de variables (ANOVA)",
+                             "Le filtre ANOVA garde au plus ce nombre de variables. Laisser vide : pas de limite."),
+                           value = NA, min = 1, step = 1, width = "100%")
             ),
             uiOutput("threshold_warning"),
             hr(),
@@ -1001,7 +1014,14 @@ server <- function(input, output, session) {
       forward  = paste0("Seuil d'entrée : ", input$alpha_in),
       backward = paste0("Seuil de maintien : ", input$alpha_out),
       stepwise = paste0("Entrée : ", input$alpha_in, " · maintien : ", input$alpha_out),
+      anova    = paste0("Seuil : ", input$alpha_in,
+                        if (isTRUE(input$max_var > 0)) paste0(" · au plus ", input$max_var,
+                                                  if (input$max_var > 1) " variables" else " variable")),
       NULL)
+    if (!is.null(thresholds) && input$selection %in% c("forward", "backward", "stepwise") &&
+        isTRUE(input$anova_prefilter)) {
+      thresholds <- paste0(thresholds, " · pré-filtre ANOVA")
+    }
 
     tagList(
       recap_row("bullseye", "Variable cible",
@@ -1073,6 +1093,8 @@ server <- function(input, output, session) {
     m <- LDAClassifier$new(method = input$method, selection = input$selection,
                            slentry = input$alpha_in, slstay = input$alpha_out,
                            max_iter = input$max_iter,
+                           max_var = if (isTRUE(input$max_var > 0)) input$max_var else NULL,
+                           anova_prefilter = isTRUE(input$anova_prefilter),
                            shrinkage = if (isTRUE(input$shrink_auto)) NULL else input$shrinkage)
     res <- withProgress(message = "Entraînement du modèle en cours...", value = 0.5, {
       safe_run(m$fit(X_train, y_train), "Erreur lors de l'entraînement du modèle :")
@@ -1149,6 +1171,7 @@ server <- function(input, output, session) {
       illustrative = input$illustrative, method = input$method,
       selection = input$selection, alpha_in = input$alpha_in,
       alpha_out = input$alpha_out, max_iter = input$max_iter,
+      max_var = input$max_var, anova_prefilter = input$anova_prefilter,
       shrink_auto = input$shrink_auto, shrinkage = input$shrinkage,
       use_test = input$use_test,
       test_prop = input$test_prop, seed = input$seed
@@ -1180,7 +1203,14 @@ server <- function(input, output, session) {
       forward  = paste0("Seuil d'entrée : ", st$alpha_in),
       backward = paste0("Seuil de maintien : ", st$alpha_out),
       stepwise = paste0("Entrée : ", st$alpha_in, " · maintien : ", st$alpha_out),
+      anova    = paste0("Seuil : ", st$alpha_in,
+                        if (isTRUE(st$max_var > 0)) paste0(" · au plus ", st$max_var,
+                                                  if (st$max_var > 1) " variables" else " variable")),
       NULL)
+    if (!is.null(thresholds) && st$selection %in% c("forward", "backward", "stepwise") &&
+        isTRUE(st$anova_prefilter)) {
+      thresholds <- paste0(thresholds, " · pré-filtre ANOVA")
+    }
 
     tagList(
       recap_row("check-circle", "Statut",
@@ -1373,9 +1403,11 @@ server <- function(input, output, session) {
 
     tab <- data.frame(
       "Étape"           = as.integer(h$step),
-      "Action"          = ifelse(h$action == "add", "Entrée", "Sortie"),
+      "Action"          = c(add = "Entrée", remove = "Sortie",
+                            keep = "Conservée (ANOVA)")[h$action],
       "Variable"        = h$variable,
-      "Lambda de Wilks" = formatC(h$lambda, format = "f", digits = 4),
+      "Lambda de Wilks" = ifelse(is.na(h$lambda), "—",
+                                 formatC(h$lambda, format = "f", digits = 4)),
       "R² partiel"      = formatC(h$R2_partial, format = "f", digits = 3),
       "F"               = formatC(h$F, format = "f", digits = 2),
       "p-value"         = fmt_p(h$p_value),

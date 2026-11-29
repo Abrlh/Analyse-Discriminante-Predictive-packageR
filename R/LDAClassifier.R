@@ -125,20 +125,31 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     #' @param method LDA variant: `"classic"` (default) or `"highdim"`
     #'   (for many or collinear variables).
     #' @param selection Variable selection strategy: `"none"` (default),
-    #'   `"forward"`, `"backward"` or `"stepwise"`.
+    #'   `"forward"`, `"backward"`, `"stepwise"` (stepwise discriminant
+    #'   analysis) or `"anova"` (univariate ANOVA filter, for high-dimensional
+    #'   data).
     #' @param slentry Significance level to enter a variable (forward and
     #'   stepwise selection). Default 0.15.
     #' @param slstay Significance level to stay in the model (backward and
     #'   stepwise selection). Default 0.15.
     #' @param max_iter Maximum number of iterations of the variable selection
     #'   (positive integer, default 100). The selection stops if it reaches it.
+    #' @param max_var Maximum number of variables kept by the ANOVA filter
+    #'   (`selection = "anova"` or `anova_prefilter = TRUE`), or `NULL`
+    #'   (default) for no limit.
+    #' @param anova_prefilter If `TRUE`, an ANOVA filter (with `slentry` and
+    #'   `max_var`) is applied before a forward, backward or stepwise
+    #'   selection, to reduce the number of candidate variables in high
+    #'   dimension. Default `FALSE`.
     #' @param shrinkage Shrinkage intensity of the high-dimensional LDA, in
     #'   \[0, 1\], or `NULL` (default) to estimate it. Ignored when
     #'   `method = "classic"`.
     #' @return A new `LDAClassifier` object.
     initialize = function(method = c("classic", "highdim"),
-                          selection = c("none", "forward", "backward", "stepwise"),
+                          selection = c("none", "forward", "backward", "stepwise",
+                                        "anova"),
                           slentry = 0.15, slstay = 0.15, max_iter = 100,
+                          max_var = NULL, anova_prefilter = FALSE,
                           shrinkage = NULL) {
       # Vérifie que la valeur fait partie des choix autorisés
       private$.method <- match.arg(method)
@@ -147,6 +158,8 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
       private$.slentry <- slentry
       private$.slstay <- slstay
       private$.max_iter <- max_iter
+      private$.max_var <- max_var
+      private$.anova_prefilter <- isTRUE(anova_prefilter)
       private$.shrinkage <- shrinkage
     },
 
@@ -187,9 +200,22 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 
       # 5. Sélection de variables (optionnelle)
       vars <- colnames(Z)
+      private$.prefilter <- NULL
+      private$.selector <- NULL
       if (private$.selection != "none") {
+        # Pré-filtre ANOVA (optionnel) : réduit les variables candidates avant
+        # une sélection forward, backward ou stepwise (grande dimension)
+        if (private$.anova_prefilter && private$.selection != "anova") {
+          private$.prefilter <- SelectionANOVA$new(slentry = private$.slentry,
+                                                   max_var = private$.max_var)
+          private$.prefilter$fit(Z, y)
+          vars <- private$.prefilter$selected
+          if (length(vars) == 0) {
+            stop("No variable passed the ANOVA pre-filter.", call. = FALSE)
+          }
+        }
         private$.selector <- private$new_selector()
-        private$.selector$fit(Z, y)
+        private$.selector$fit(Z[, vars, drop = FALSE], y)
         vars <- private$.selector$selected
         # Stratégie catégorielle : variable gardée en entier si une indicatrice est retenue
         vars <- private$complete_dummies(vars)
@@ -355,6 +381,9 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     .slentry = NULL,        # seuil d'entrée de la sélection
     .slstay = NULL,         # seuil de maintien de la sélection
     .max_iter = NULL,       # nombre maximal d'itérations de la sélection
+    .max_var = NULL,        # nombre maximal de variables du filtre ANOVA
+    .anova_prefilter = FALSE, # pré-filtre ANOVA avant la sélection ?
+    .prefilter = NULL,      # objet SelectionANOVA du pré-filtre (si utilisé)
     .shrinkage = NULL,      # intensité du shrinkage (LDA grande dimension)
 
     # Code commun à predict() et predict_proba() :
@@ -390,6 +419,10 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
 
     # Crée l'objet de sélection correspondant à la stratégie choisie.
     new_selector = function() {
+      if (private$.selection == "anova") {
+        return(SelectionANOVA$new(slentry = private$.slentry,
+                                  max_var = private$.max_var))
+      }
       selector <- switch(private$.selection,
         forward  = SelectionForward,
         backward = SelectionBackward,
@@ -431,7 +464,8 @@ LDAClassifier <- R6::R6Class("LDAClassifier",
     selection_history = function(value) {
       if (!missing(value)) stop("`selection_history` is read-only.", call. = FALSE)
       if (is.null(private$.selector)) return(NULL)
-      private$.selector$history
+      # Étapes du pré-filtre ANOVA (s'il y en a un), puis de la sélection
+      rbind(private$.prefilter$history, private$.selector$history)
     },
 
     #' @field classes Classes of the target variable.

@@ -181,10 +181,12 @@ fitting).}
     \if{html}{\out{<div class="r">}}
     \preformatted{LDAClassifier$new(
   method = c("classic", "highdim"),
-  selection = c("none", "forward", "backward", "stepwise"),
+  selection = c("none", "forward", "backward", "stepwise", "anova"),
   slentry = 0.15,
   slstay = 0.15,
   max_iter = 100,
+  max_var = NULL,
+  anova_prefilter = FALSE,
   shrinkage = NULL
 )}
     \if{html}{\out{</div>}}
@@ -195,13 +197,22 @@ fitting).}
       \item{\code{method}}{LDA variant: \code{"classic"} (default) or \code{"highdim"}
 (for many or collinear variables).}
       \item{\code{selection}}{Variable selection strategy: \code{"none"} (default),
-\code{"forward"}, \code{"backward"} or \code{"stepwise"}.}
+\code{"forward"}, \code{"backward"}, \code{"stepwise"} (stepwise discriminant
+analysis) or \code{"anova"} (univariate ANOVA filter, for high-dimensional
+data).}
       \item{\code{slentry}}{Significance level to enter a variable (forward and
 stepwise selection). Default 0.15.}
       \item{\code{slstay}}{Significance level to stay in the model (backward and
 stepwise selection). Default 0.15.}
       \item{\code{max_iter}}{Maximum number of iterations of the variable selection
 (positive integer, default 100). The selection stops if it reaches it.}
+      \item{\code{max_var}}{Maximum number of variables kept by the ANOVA filter
+(\code{selection = "anova"} or \code{anova_prefilter = TRUE}), or \code{NULL}
+(default) for no limit.}
+      \item{\code{anova_prefilter}}{If \code{TRUE}, an ANOVA filter (with \code{slentry} and
+\code{max_var}) is applied before a forward, backward or stepwise
+selection, to reduce the number of candidate variables in high
+dimension. Default \code{FALSE}.}
       \item{\code{shrinkage}}{Shrinkage intensity of the high-dimensional LDA, in
 [0, 1], or \code{NULL} (default) to estimate it. Ignored when
 \code{method = "classic"}.}

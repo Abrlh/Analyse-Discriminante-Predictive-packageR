@@ -4,37 +4,22 @@
 \alias{SelectionStepwise}
 \title{Stepwise variable selection (STEPDISC)}
 \description{
-Stepwise selection of variables for linear discriminant analysis,
-based on Wilks' lambda and the partial F test, as in SAS
-PROC STEPDISC.
+Stepwise selection based on Wilks' lambda and the partial F test,
+as in SAS PROC STEPDISC.
 }
 \details{
-Starting from an empty set, each iteration:
-\enumerate{
-\item \strong{Entry}: among the variables not yet selected, takes the one
-with the largest partial F. It enters if its p-value is lower
-than or equal to \code{slentry}. Otherwise the selection stops.
-\item \strong{Removal}: among the selected variables, takes the one with
-the smallest partial F. It is removed if its p-value is greater
-than \code{slstay}.
-}
-
-The selection also stops when every variable is selected or after
-\code{max_iter} iterations. \code{slentry} must be lower than or equal to
-\code{slstay}, otherwise a variable could enter and leave in a loop.
-
-Variables whose partial F cannot be computed (constant variable,
-variable collinear with the selected ones) are ignored.
+From an empty set, each iteration adds the variable with the largest
+partial F if its p-value is <= \code{slentry} (otherwise it stops), then
+removes the selected variable with the smallest F if its p-value
+is > \code{slstay}. \code{slentry} must be <= \code{slstay}. Constant or collinear
+variables are ignored.
 }
 \examples{
 sel <- SelectionStepwise$new(slentry = 0.15, slstay = 0.15)
 sel$fit(iris[, 1:4], iris$Species)
 sel$selected
 sel$summary()
-
-# Keep only the selected variables
 X_sel <- sel$transform(iris[, 1:4])
-head(X_sel)
 
 }
 \references{
@@ -76,8 +61,7 @@ SAS Institute, \emph{The STEPDISC Procedure}, SAS/STAT User's Guide.
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{slentry}}{Significance level to enter, in [0, 1]. Default 0.15.}
-      \item{\code{slstay}}{Significance level to stay, in [0, 1], greater than
-or equal to \code{slentry}. Default 0.15.}
+      \item{\code{slstay}}{Significance level to stay, >= \code{slentry}. Default 0.15.}
       \item{\code{max_iter}}{Maximum number of iterations. Default 100.}
     }
     \if{html}{\out{</div>}}

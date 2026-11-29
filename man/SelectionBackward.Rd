@@ -4,22 +4,14 @@
 \alias{SelectionBackward}
 \title{Backward variable selection (STEPDISC)}
 \description{
-Backward elimination of variables for linear discriminant analysis,
-based on Wilks' lambda and the partial F test, as in SAS
-PROC STEPDISC (METHOD = BACKWARD).
+Backward elimination based on Wilks' lambda and the partial F test,
+as in SAS PROC STEPDISC (METHOD = BACKWARD).
 }
 \details{
-Starting from all the variables, each iteration takes, among the
-selected variables, the one with the smallest partial F. It is removed
-if its p-value is greater than \code{slstay}. Otherwise the selection
-stops. A variable that has been removed never comes back, so
-\code{slentry} is not used.
-
-The selection also stops when no variable is left or after \code{max_iter}
-iterations. Backward elimination starts from the full model, so it
-needs more observations than variables: \code{n - K >= p}, where \code{K} is
-the number of classes. For high-dimensional data, use
-\link{SelectionForward} or \link{SelectionStepwise}.
+From all the variables, each iteration removes the variable with the
+smallest partial F if its p-value is > \code{slstay}, otherwise it stops.
+\code{slentry} is not used. Requires \code{n - K >= p}: for high-dimensional
+data, use \link{SelectionForward} or \link{SelectionStepwise}.
 }
 \examples{
 sel <- SelectionBackward$new(slstay = 0.15)

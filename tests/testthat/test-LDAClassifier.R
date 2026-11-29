@@ -241,3 +241,22 @@ test_that("high-dimensional LDA and forward selection work on simu_highdim", {
   # ... et améliore le classement sur l'échantillon test
   expect_gte(fw$score(sp$X_test, sp$y_test), hd$score(sp$X_test, sp$y_test))
 })
+
+test_that("ANOVA filter and ANOVA pre-filter work on simu_highdim", {
+  X <- simu_highdim[, -1]
+  y <- simu_highdim$class
+  informative <- c("V001", "V002", "V003", "V004", "V005")
+
+  # Filtre ANOVA seul : au plus 10 variables, dont les 5 informatives
+  an <- LDAClassifier$new(method = "highdim", selection = "anova",
+                          slentry = 0.01, max_var = 10)$fit(X, y)
+  expect_lte(length(an$selected_vars), 10)
+  expect_true(all(informative %in% an$selected_vars))
+  expect_true(all(an$selection_history$action == "keep"))
+
+  # Pré-filtre ANOVA puis stepwise : la LDA classique redevient possible
+  pf <- LDAClassifier$new(selection = "stepwise", slentry = 0.01, slstay = 0.01,
+                          max_var = 20, anova_prefilter = TRUE)$fit(X, y)
+  expect_true(all(c("V001", "V002", "V003", "V004") %in% pf$selected_vars))
+  expect_true(all(c("keep", "add") %in% pf$selection_history$action))
+})

@@ -4,17 +4,14 @@
 \alias{Selection}
 \title{Variable selection for linear discriminant analysis (abstract class)}
 \description{
-Abstract parent class of the variable selection methods based on
-Wilks' lambda (STEPDISC family). It works like a scikit-learn
-transformer: \code{fit()} chooses the variables, \code{transform()} keeps
-only those variables in a data set.
-
-This class is not used directly: use one of its subclasses,
-\link{SelectionForward}, \link{SelectionBackward} or \link{SelectionStepwise}.
+Parent class of the selection methods, used like a scikit-learn
+transformer (\code{fit()}, then \code{transform()}). Use its subclasses:
+\link{SelectionForward}, \link{SelectionBackward}, \link{SelectionStepwise}
+or \link{SelectionANOVA}.
 }
 \details{
-Input data must already be preprocessed: numeric columns only,
-no missing values, column names required.
+Input data must be preprocessed: numeric columns with names,
+no missing values.
 }
 \section{Active bindings}{
   \if{html}{\out{<div class="r6-active-bindings">}}
@@ -25,21 +22,12 @@ no missing values, column names required.
 
     \item{\code{max_iter}}{Maximum number of iterations (read-only).}
 
-    \item{\code{selected}}{Character vector of the selected variables, in
-order of entry. \code{NULL} before \code{fit()} (read-only).}
+    \item{\code{selected}}{Selected variables, in order of entry (read-only).}
 
-    \item{\code{history}}{Data frame with one row per action (read-only),
-\code{NULL} before \code{fit()} or if no variable entered. Columns:
-\itemize{
-\item \code{step}: iteration number.
-\item \code{action}: \code{"add"} or \code{"remove"}.
-\item \code{variable}: variable added or removed.
-\item \code{lambda}: Wilks' lambda of the selected set \emph{after} the action.
-\item \code{lambda_p}: partial Wilks' lambda of the variable.
-\item \code{R2_partial}: partial R-squared, \code{1 - lambda_p}.
-\item \code{F}: partial F statistic.
-\item \code{p_value}: p-value of the partial F test.
-}}
+    \item{\code{history}}{Data frame, one row per action (read-only):
+\code{step}, \code{action} (\code{"add"} or \code{"remove"}), \code{variable}, \code{lambda}
+(Wilks' lambda after the action), \code{lambda_p} (partial lambda),
+\code{R2_partial}, \code{F} and \code{p_value}.}
 
     \item{\code{is_fitted}}{\code{TRUE} once \code{fit()} has been called (read-only).}
   }
@@ -70,14 +58,9 @@ order of entry. \code{NULL} before \code{fit()} (read-only).}
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{slentry}}{Significance level to enter a variable, in [0, 1].
-A variable enters if the p-value of its partial F test is lower
-than or equal to \code{slentry}. Default 0.15 (as in SAS PROC STEPDISC).}
-      \item{\code{slstay}}{Significance level to stay, in [0, 1].
-A selected variable is removed if its p-value becomes greater
-than \code{slstay}. Default 0.15.}
-      \item{\code{max_iter}}{Maximum number of iterations, a strictly positive
-integer. Default 100.}
+      \item{\code{slentry}}{Significance level to enter, in [0, 1]. Default 0.15.}
+      \item{\code{slstay}}{Significance level to stay, in [0, 1]. Default 0.15.}
+      \item{\code{max_iter}}{Maximum number of iterations. Default 100.}
     }
     \if{html}{\out{</div>}}
   }
@@ -91,7 +74,6 @@ integer. Default 100.}
 \if{latex}{\out{\hypertarget{method-Selection-fit}{}}}
 \subsection{\code{Selection$fit()}}{
   Select the variables of \code{X} that best separate the classes of \code{y}.
-Previous results are reset at each call.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Selection$fit(X, y)}
@@ -100,15 +82,13 @@ Previous results are reset at each call.
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{X}}{Numeric data frame or matrix (n rows, p columns), with
-column names and no missing values.}
-      \item{\code{y}}{Factor or vector of class labels, of length n, with at
-least 2 classes and no missing values.}
+      \item{\code{X}}{Numeric data frame or matrix (n x p).}
+      \item{\code{y}}{Class labels, of length n, with at least 2 classes.}
     }
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    The object itself, invisibly (so calls can be chained).
+    The object itself, invisibly.
   }
 }
 
@@ -125,14 +105,12 @@ least 2 classes and no missing values.}
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{X}}{Data frame or matrix containing at least the selected
-columns (for example a test set with the same variables).}
+      \item{\code{X}}{Data frame or matrix containing the selected columns.}
     }
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    \code{X} restricted to the selected columns, in selection order,
-with the same type as \code{X}.
+    \code{X} restricted to the selected columns.
   }
 }
 
@@ -149,8 +127,7 @@ with the same type as \code{X}.
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{X}}{Numeric data frame or matrix (see \code{fit()}).}
-      \item{\code{y}}{Factor or vector of class labels (see \code{fit()}).}
+      \item{\code{X, y}}{See \code{fit()}.}
     }
     \if{html}{\out{</div>}}
   }
@@ -185,8 +162,7 @@ with the same type as \code{X}.
 \if{html}{\out{<a id="method-Selection-summary"></a>}}
 \if{latex}{\out{\hypertarget{method-Selection-summary}{}}}
 \subsection{\code{Selection$summary()}}{
-  Print the step-by-step history of the selection (see the \code{history}
-field).
+  Print the selection history (see \code{history}).
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Selection$summary()}

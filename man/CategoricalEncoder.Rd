@@ -37,6 +37,9 @@ enc$summary()
     \item{\code{output_names}}{Output column names, \code{variable_level} for
 indicators (read-only).}
 
+    \item{\code{dummies}}{Named list giving, for each encoded categorical
+variable, the names of its indicator columns (read-only).}
+
     \item{\code{is_fitted}}{TRUE once \code{fit()} has been called (read-only).}
   }
   \if{html}{\out{</div>}}

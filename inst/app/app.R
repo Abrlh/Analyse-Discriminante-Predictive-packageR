@@ -1228,7 +1228,9 @@ server <- function(input, output, session) {
                    sprintf("%s (%d)", k, counts[[k]]))
             }))),
       recap_row("layers",
-        sprintf("Variables : %d d'origine, %d colonne(s) après codage",
+        sprintf(if (m$selection == "none")
+                  "Variables : %d d'origine, %d colonne(s) après codage" else
+                  "Variables : %d d'origine, %d colonne(s) retenue(s) par la sélection",
                 length(a$vars), length(m$selected_vars)),
         pills(m$selected_vars, max_n = 12)),
       recap_row("cpu", "Méthode",
@@ -1280,10 +1282,15 @@ server <- function(input, output, session) {
   })
 
   output$vb_vars <- renderText({
-    length(analysis()$vars)
+    length(analysis()$model$selected_vars)   # colonnes utilisées par le modèle
   })
   output$vb_vars_sub <- renderText({
-    paste(length(analysis()$model$selected_vars), "colonne(s) après codage")
+    a <- analysis()
+    if (a$model$selection == "none") {
+      paste("colonne(s) après codage, pour", length(a$vars), "variable(s) d'origine")
+    } else {
+      paste("retenue(s) par la sélection, sur", length(a$vars), "variable(s) d'origine")
+    }
   })
 
   output$vb_classes <- renderText({
@@ -1413,8 +1420,16 @@ server <- function(input, output, session) {
       "p-value"         = fmt_p(h$p_value),
       check.names = FALSE
     )
+    # Pré-filtre ANOVA suivi d'une backward qui n'a rien retiré : on le dit,
+    # sinon on pourrait croire que la sélection n'a pas été appliquée
+    note_backward <- if (a$model$selection == "backward" && !any(h$action == "remove")) {
+      p(class = "small mb-2",
+        sprintf("Puis la sélection descendante n'a retiré aucune variable : toutes restent significatives au seuil de maintien (%s).",
+                a$settings$alpha_out))
+    }
     tagList(
       renderTable(tab),
+      note_backward,
       helpText("Lambda de Wilks du modèle après chaque étape : plus il est proche de 0, mieux les classes sont séparées.")
     )
   })

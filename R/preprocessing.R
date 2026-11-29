@@ -1,14 +1,24 @@
 #' Data preprocessing for LDA
 #'
-#' Internal R6 class that converts a raw predictor data frame into a numeric
-#' matrix usable by the LDA classes (dummy coding of categorical variables,
-#' removal of incomplete rows), and stores the encoding learned during
-#' fitting so that it can be applied identically to new data.
+#' Internal R6 class that prepares a raw predictor data frame for the LDA
+#' classes: removal of incomplete rows, memory of the kind of each variable,
+#' compatibility checks for new data and encoding of the categorical
+#' variables. The encoding itself is delegated to [CategoricalEncoder]
+#' (indicators with the most frequent level as reference, rare levels grouped
+#' into `"other"`), so that it is learned on the training data and applied
+#' identically to new data.
 #'
 #' @noRd
 Preprocessor <- R6::R6Class("Preprocessor",
 
   public = list(
+
+    #' @description Create a new preprocessor.
+    #' @param min_freq Minimum frequency of a level, passed to
+    #'   [CategoricalEncoder]. Default 0.01.
+    initialize = function(min_freq = 0.01) {
+      private$.encoder <- CategoricalEncoder$new(min_freq = min_freq)
+    },
 
     #' @description Learn the encoding from training data and apply it.
     #' @param X Predictor data frame (already checked by `check_X()`).
@@ -20,22 +30,23 @@ Preprocessor <- R6::R6Class("Preprocessor",
       rows <- which(stats::complete.cases(X))
       n_removed <- nrow(X) - length(rows)
       if (n_removed > 0) {
-        warning(n_removed, " row(s) with missing values removed before fitting.", call. = FALSE)
+        warning(n_removed, " row(s) with missing values removed before fitting.",
+                call. = FALSE)
       }
       X <- X[rows, , drop = FALSE]
 
       # 2. On mémorise le genre de chaque variable (numeric / categorical)
       private$.kinds <- vapply(X, column_kind, character(1))
 
-      # 3. On mémorise les modalités de chaque variable catégorielle
-      #    (la première modalité servira de référence)
+      # 3. On mémorise les modalités vues à l'apprentissage (pour signaler
+      #    les modalités inconnues en prédiction)
       cat_vars <- names(private$.kinds)[private$.kinds == "categorical"]
       private$.levels <- lapply(X[cat_vars], function(col) {
         levels(droplevels(as.factor(col)))
       })
 
-      # 4. On code les données et on mémorise les noms des colonnes de Z
-      Z <- private$encode(X)
+      # 4. Encodage par CategoricalEncoder (appris ici, réutilisé en prédiction)
+      Z <- private$.encoder$fit_transform(X)
       private$.feature_names <- colnames(Z)
       private$.is_fitted <- TRUE
 
@@ -66,59 +77,32 @@ Preprocessor <- R6::R6Class("Preprocessor",
       }
       X <- X[rows, , drop = FALSE]
 
-      # 5. Modalités inconnues : codées comme la référence (que des 0)
+      # 5. Modalités jamais vues à l'apprentissage : signalées à l'utilisateur
+      #    (l'encodeur les code comme "other" s'il existe, sinon la référence)
+      enc_levels <- private$.encoder$levels
       for (v in names(private$.levels)) {
         unknown <- setdiff(unique(as.character(X[[v]])), private$.levels[[v]])
         if (length(unknown) > 0) {
+          treated_as <- if ("other" %in% enc_levels[[v]]) "other" else
+            private$.encoder$reference[[v]]
           warning("Unknown level(s) in `", v, "`: ",
                   paste(unknown, collapse = ", "),
-                  ". They are treated as the reference level '",
-                  private$.levels[[v]][1], "'.", call. = FALSE)
+                  ". They are treated as the level '", treated_as, "'.",
+                  call. = FALSE)
         }
       }
 
-      # 6. Même codage qu'au fit
-      list(Z = private$encode(X), rows = rows)
+      # 6. Même encodage qu'au fit
+      list(Z = private$.encoder$transform(X), rows = rows)
     }
   ),
 
   private = list(
-
-    # État mémorisé au fit
-    .kinds = NULL,
-    .levels = NULL,
-    .feature_names = NULL,
-    .is_fitted = FALSE,
-
-    # Transforme X en matrice numérique avec le codage mémorisé
-    encode = function(X) {
-      num_vars <- names(private$.kinds)[private$.kinds == "numeric"]
-      cat_vars <- names(private$.kinds)[private$.kinds == "categorical"]
-
-      # Variables numériques : utilisées telles quelles
-      Z_num <- as.matrix(X[num_vars])
-
-      # Variables catégorielles : une indicatrice 0/1 par modalité,
-      # sauf la première (référence) pour éviter la colinéarité
-      Z_cat <- lapply(cat_vars, function(v) {
-        others <- private$.levels[[v]][-1]
-        M <- outer(as.character(X[[v]]), others, "==") * 1
-        colnames(M) <- private$dummy_names(v)
-        M
-      })
-
-      # Assemblage final en une seule matrice numérique
-      Z <- do.call(cbind, c(list(Z_num), Z_cat))
-      storage.mode(Z) <- "double"
-      rownames(Z) <- NULL
-      Z
-    },
-
-    # Noms des indicatrices d'une variable catégorielle (sans la référence).
-    # Seul endroit où cette règle de nommage est écrite.
-    dummy_names = function(v) {
-      paste0(v, "_", private$.levels[[v]][-1])
-    }
+    .encoder = NULL,        # objet CategoricalEncoder (encodage appris)
+    .kinds = NULL,          # genre de chaque variable du fit
+    .levels = NULL,         # modalités vues à l'apprentissage
+    .feature_names = NULL,  # noms des colonnes de la matrice codée
+    .is_fitted = FALSE
   ),
 
   active = list(
@@ -129,10 +113,17 @@ Preprocessor <- R6::R6Class("Preprocessor",
       private$.kinds
     },
 
-    #' @field levels Levels of each categorical variable (first = reference).
+    #' @field levels Levels of each categorical variable seen during fitting.
     levels = function(value) {
       if (!missing(value)) stop("`levels` is read-only.", call. = FALSE)
       private$.levels
+    },
+
+    #' @field reference Reference level of each categorical variable (the
+    #'   most frequent one).
+    reference = function(value) {
+      if (!missing(value)) stop("`reference` is read-only.", call. = FALSE)
+      private$.encoder$reference
     },
 
     #' @field feature_names Column names of the encoded matrix.
@@ -142,11 +133,10 @@ Preprocessor <- R6::R6Class("Preprocessor",
     },
 
     #' @field dummies Named list giving, for each categorical variable, the
-    #'   names of its dummy columns in the encoded matrix.
+    #'   names of its indicator columns in the encoded matrix.
     dummies = function(value) {
       if (!missing(value)) stop("`dummies` is read-only.", call. = FALSE)
-      cat_vars <- names(private$.levels)
-      stats::setNames(lapply(cat_vars, private$dummy_names), cat_vars)
+      private$.encoder$dummies
     }
   )
 )

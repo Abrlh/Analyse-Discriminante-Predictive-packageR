@@ -31,7 +31,6 @@ W is shrunk toward its diagonal (shrinkage of Schäfer and Strimmer, 2005).
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict"><a href='../../ldapred/html/LDA.html#method-LDA-predict'><code>LDA$predict()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict_proba"><a href='../../ldapred/html/LDA.html#method-LDA-predict_proba'><code>LDA$predict_proba()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="scores"><a href='../../ldapred/html/LDA.html#method-LDA-scores'><code>LDA$scores()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="summary"><a href='../../ldapred/html/LDA.html#method-LDA-summary'><code>LDA$summary()</code></a></span></li>
 </ul>
 </details>}}
 \if{html}{\out{<hr>}}

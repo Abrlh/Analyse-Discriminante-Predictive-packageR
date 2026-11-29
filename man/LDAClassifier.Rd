@@ -27,11 +27,14 @@ variables are optionally selected, the LDA is fitted and the evaluation
 indicators are computed on the training data.
 
 \strong{Categorical predictors.} Factor, character and logical columns are
-dummy coded: one 0/1 column per level, except the first level, used as the
-reference (columns named \code{variable_level}). Unknown levels met in new data
-are treated as the reference level, with a warning. After a variable
-selection, a categorical variable is kept as a whole: if one of its dummy
-columns is selected, all of them are kept.
+dummy coded by \link{CategoricalEncoder}: one 0/1 column per level, except the
+most frequent level, used as the reference (columns named
+\code{variable_level}). Levels rarer than 1 \\% of the observations are grouped
+into a level \code{"other"} (when there are at least two of them). Unknown
+levels met in new data are treated as \code{"other"} if it exists, otherwise as
+the reference level, with a warning. After a variable selection, a
+categorical variable is kept as a whole: if one of its dummy columns is
+selected, all of them are kept.
 
 \strong{Variable selection} (\code{selection}). Stepwise discriminant analysis based
 on Wilks' lambda, as in SAS PROC STEPDISC: \code{"forward"} adds the most

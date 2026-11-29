@@ -24,11 +24,14 @@
 #' indicators are computed on the training data.
 #'
 #' **Categorical predictors.** Factor, character and logical columns are
-#' dummy coded: one 0/1 column per level, except the first level, used as the
-#' reference (columns named `variable_level`). Unknown levels met in new data
-#' are treated as the reference level, with a warning. After a variable
-#' selection, a categorical variable is kept as a whole: if one of its dummy
-#' columns is selected, all of them are kept.
+#' dummy coded by [CategoricalEncoder]: one 0/1 column per level, except the
+#' most frequent level, used as the reference (columns named
+#' `variable_level`). Levels rarer than 1 \% of the observations are grouped
+#' into a level `"other"` (when there are at least two of them). Unknown
+#' levels met in new data are treated as `"other"` if it exists, otherwise as
+#' the reference level, with a warning. After a variable selection, a
+#' categorical variable is kept as a whole: if one of its dummy columns is
+#' selected, all of them are kept.
 #'
 #' **Variable selection** (`selection`). Stepwise discriminant analysis based
 #' on Wilks' lambda, as in SAS PROC STEPDISC: `"forward"` adds the most

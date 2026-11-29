@@ -122,9 +122,12 @@ test_that("a categorical variable is kept as a whole after selection", {
   m <- LDAClassifier$new(selection = "stepwise")
   m$fit(df[, c(1, 3, 4, 6)], df$Species)
 
+  # On donne une seule indicatrice de "taille" : l'autre doit être rajoutée
   priv <- m$.__enclos_env__$private
-  out <- priv$complete_dummies(c("Petal.Length", "taille_grande"))
-  expect_setequal(out, c("Petal.Length", "taille_moyenne", "taille_grande"))
+  dummies <- priv$.preprocessor$dummies$taille
+  expect_length(dummies, 2)
+  out <- priv$complete_dummies(c("Petal.Length", dummies[1]))
+  expect_setequal(out, c("Petal.Length", dummies))
 })
 
 test_that("Wilks' lambda and partial F tests match the reference values on iris", {

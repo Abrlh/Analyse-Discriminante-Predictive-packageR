@@ -58,3 +58,53 @@ sel <- SelectionStepwise$new()$fit(X_filtre, y)
 
 - SelectionANOVA ignore la redondance entre variables (deux variables très corrélées peuvent être gardées toutes les deux) : c'est un filtre, pas un remplaçant de STEPDISC donc dans l'idéal il faut faire tourner l'un PUIS l'autre dans le cas de la grande dimension.
 - Sur ce dernier point je dirai qu'il faut laisser le choix à l'utilisateur de s'il veut faire une double sélection ANOVA + stepwise dans le cas de la grande dim. ou juste une sélection unique avec ANOVA, au risque qu'elle soit moins précise.
+
+### Variables catégorielles (R/categorical_encoder.R)
+
+La sélection et la LDA n'acceptent que des colonnes numériques. `CategoricalEncoder` transforme les colonnes catégorielles en indicatrices 0/1 (codage K-1) et rend une matrice numérique utilisable telle quelle par les deux.
+
+```r
+data(GermanCredit, package = "klaR")   # exemple : 7 numériques, 13 catégorielles
+X <- GermanCredit[, -21]                # data.frame, avec noms de colonnes, sans NA
+y <- GermanCredit$credit_risk
+
+enc <- CategoricalEncoder$new(min_freq = 0.01)
+Z <- enc$fit_transform(X)               # matrice numérique 1000 x 48
+```
+
+| nom | description |
+| - | - |
+| enc | paramètre + nombre de colonnes (entrée, numériques, catégorielles, sortie) |
+| enc$summary() | une ligne par variable catégorielle : nb de modalités, référence, regroupement "other" |
+| enc$output_names | noms des colonnes de sortie, `variable_modalite` pour les indicatrices |
+| enc$levels / enc$reference | modalités gardées / modalité de référence de chaque variable |
+| Z <- enc$transform(X) | encode un nouveau jeu avec ce qui a été appris au fit |
+
+Règles :
+
+- une variable à K modalités donne K - 1 indicatrices ; la référence (la plus fréquente) n'a pas de colonne
+- les colonnes numériques passent sans changement, les colonnes constantes sont ignorées (avec un warning)
+- min_freq : les modalités plus rares que min_freq sont regroupées en "other", s'il y en a au moins deux (défaut 0.01, 0 pour ne rien regrouper)
+- au transform, une modalité jamais vue devient "other" s'il existe, sinon la référence (toutes ses indicatrices à 0) : pas d'erreur en prédiction
+- une colonne manquante au transform donne une erreur
+
+### Chaîne complète : encodeur, sélection, LDA
+
+Le fit de l'encodeur et de la sélection se fait sur l'apprentissage uniquement, puis on applique transform au test.
+
+```r
+enc <- CategoricalEncoder$new()
+Z_app <- enc$fit_transform(X_app)
+Z_test <- enc$transform(X_test)
+
+sel <- SelectionStepwise$new()
+Z_app <- sel$fit_transform(Z_app, y_app)
+Z_test <- sel$transform(Z_test)
+
+lda <- LDA_classic$new()
+lda$fit(Z_app, y_app)
+pred <- lda$predict(Z_test)
+```
+
+- La sélection porte sur des modalités et non sur des variables entières : elle peut garder `purpose_car..used.` sans les autres modalités de `purpose`.
+- Sur un jeu sans catégorielle, l'encodeur ne change rien (même sélection, même résultat).

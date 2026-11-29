@@ -71,24 +71,6 @@ LDA <- R6Class(
       cat("variables   =", private$p, "\n")
       cat("classes     =", private$K, ":", paste(private$classes, collapse = ", "), "\n")
       invisible(self)
-    },
-    #' @description Print the class sizes and the coefficients of the
-    #' classification functions.
-    #' @return The object itself, invisibly.
-    summary = function() {
-      if (is.null(private$coeff)) {
-        stop("the object is not fitted")
-      }
-      cat(class(self)[1], "\n\n")
-      cat("Classes:\n")
-      print(data.frame(
-        class = private$classes,
-        size = as.vector(private$n_k),
-        proportion = as.vector(private$pi_k)
-      ), row.names = FALSE)
-      cat("\nClassification functions:\n")
-      print(private$coeff)
-      invisible(self)
     }
   ),
   active = list(

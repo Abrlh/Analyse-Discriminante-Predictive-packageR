@@ -32,6 +32,7 @@ CategoricalEncoder <- R6Class(
     .levels = NULL,
     .reference = NULL,
     .output_names = NULL,
+    .dummies = NULL,
     .is_fitted = FALSE
   ),
   public = list(
@@ -53,6 +54,7 @@ CategoricalEncoder <- R6Class(
       private$.levels <- NULL
       private$.reference <- NULL
       private$.output_names <- NULL
+      private$.dummies <- NULL
       private$.is_fitted <- FALSE
 
       if (is.null(colnames(X))) {
@@ -103,18 +105,26 @@ CategoricalEncoder <- R6Class(
 
       # Same order as the loop in transform()
       out_names <- character(0)
+      owners <- character(0)   # variable of each output column (NA if numeric)
 
       for (col in private$.columns) {
         if (col %in% private$.numeric) {
           out_names <- c(out_names, col)
+          owners <- c(owners, NA_character_)
         } else if (col %in% names(private$.levels)) {
           for (m in setdiff(private$.levels[[col]], private$.reference[col])) {
             out_names <- c(out_names, paste0(col, "_", m))
+            owners <- c(owners, col)
           }
         }
       }
 
       private$.output_names <- make.names(out_names, unique = TRUE)
+
+      # Final names of the indicators of each categorical variable
+      is_dummy <- !is.na(owners)
+      private$.dummies <- split(private$.output_names[is_dummy],
+                                factor(owners[is_dummy], levels = names(private$.levels)))
 
       private$.is_fitted <- TRUE
       invisible(self)
@@ -253,6 +263,16 @@ CategoricalEncoder <- R6Class(
         return(private$.output_names)
       } else {
         stop("output_names is read-only")
+      }
+    },
+
+    #' @field dummies Named list giving, for each encoded categorical
+    #'   variable, the names of its indicator columns (read-only).
+    dummies = function(value) {
+      if (missing(value)) {
+        return(private$.dummies)
+      } else {
+        stop("dummies is read-only")
       }
     },
 

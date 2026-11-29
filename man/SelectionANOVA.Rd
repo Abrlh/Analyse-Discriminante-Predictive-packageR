@@ -27,85 +27,88 @@ Rakotomalala R., \emph{Analyse discriminante linéaire}, course notes,
 Université Lumière Lyon 2.
 }
 \section{Super class}{
-\code{\link[ldapred:Selection]{ldapred::Selection}} -> \code{SelectionANOVA}
+\code{\link[ldapred:Selection]{Selection}} -> \code{SelectionANOVA}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-SelectionANOVA-new}{\code{SelectionANOVA$new()}}
-\item \href{#method-SelectionANOVA-print}{\code{SelectionANOVA$print()}}
-\item \href{#method-SelectionANOVA-clone}{\code{SelectionANOVA$clone()}}
+  \itemize{
+    \item \href{#method-SelectionANOVA-initialize}{\code{SelectionANOVA$new()}}
+    \item \href{#method-SelectionANOVA-print}{\code{SelectionANOVA$print()}}
+    \item \href{#method-SelectionANOVA-clone}{\code{SelectionANOVA$clone()}}
+  }
 }
-}
-\if{html}{\out{
-<details open><summary>Inherited methods</summary>
+\if{html}{\out{<details open><summary>Inherited methods</summary>
 <ul>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit"><a href='../../ldapred/html/Selection.html#method-Selection-fit'><code>ldapred::Selection$fit()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit_transform"><a href='../../ldapred/html/Selection.html#method-Selection-fit_transform'><code>ldapred::Selection$fit_transform()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="summary"><a href='../../ldapred/html/Selection.html#method-Selection-summary'><code>ldapred::Selection$summary()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="transform"><a href='../../ldapred/html/Selection.html#method-Selection-transform'><code>ldapred::Selection$transform()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit"><a href='../../ldapred/html/Selection.html#method-Selection-fit'><code>Selection$fit()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit_transform"><a href='../../ldapred/html/Selection.html#method-Selection-fit_transform'><code>Selection$fit_transform()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="summary"><a href='../../ldapred/html/Selection.html#method-Selection-summary'><code>Selection$summary()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="transform"><a href='../../ldapred/html/Selection.html#method-Selection-transform'><code>Selection$transform()</code></a></span></li>
 </ul>
-</details>
-}}
+</details>}}
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-SelectionANOVA-new"></a>}}
-\if{latex}{\out{\hypertarget{method-SelectionANOVA-new}{}}}
-\subsection{Method \code{new()}}{
-Create a new ANOVA filter.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{SelectionANOVA$new(slentry = 0.15, max_var = NULL)}\if{html}{\out{</div>}}
-}
-
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{slentry}}{Significance level to keep a variable, in [0, 1].
+\if{html}{\out{<a id="method-SelectionANOVA-initialize"></a>}}
+\if{latex}{\out{\hypertarget{method-SelectionANOVA-initialize}{}}}
+\subsection{\code{SelectionANOVA$new()}}{
+  Create a new ANOVA filter.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{SelectionANOVA$new(slentry = 0.15, max_var = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{slentry}}{Significance level to keep a variable, in [0, 1].
 Default 0.15.}
-
-\item{\code{max_var}}{Maximum number of variables to keep, or \code{NULL} for
+      \item{\code{max_var}}{Maximum number of variables to keep, or \code{NULL} for
 no limit. Default \code{NULL}.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A new \code{SelectionANOVA} object.
+  }
 }
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-A new \code{SelectionANOVA} object.
-}
-}
+
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-SelectionANOVA-print"></a>}}
 \if{latex}{\out{\hypertarget{method-SelectionANOVA-print}{}}}
-\subsection{Method \code{print()}}{
-Print the parameters and, once fitted, the selected variables.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{SelectionANOVA$print(...)}\if{html}{\out{</div>}}
+\subsection{\code{SelectionANOVA$print()}}{
+  Print the parameters and, once fitted, the selected variables.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{SelectionANOVA$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{...}}{Not used.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-SelectionANOVA-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-SelectionANOVA-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{SelectionANOVA$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{SelectionANOVA$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{SelectionANOVA$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

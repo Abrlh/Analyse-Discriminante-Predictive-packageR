@@ -8,189 +8,187 @@ Abstract class of an LDA.
 Subclasses only define how W is estimated.
 }
 \section{Active bindings}{
-\if{html}{\out{<div class="r6-active-bindings">}}
-\describe{
-\item{\code{n_classes}}{Number of classes (read-only).}
+  \if{html}{\out{<div class="r6-active-bindings">}}
+  \describe{
+    \item{\code{n_classes}}{Number of classes (read-only).}
 
-\item{\code{class_names}}{Names of the classes (read-only).}
+    \item{\code{class_names}}{Names of the classes (read-only).}
 
-\item{\code{variable_names}}{Names of the explanatory variables (read-only).}
+    \item{\code{variable_names}}{Names of the explanatory variables (read-only).}
 
-\item{\code{n_individuals}}{Number of training individuals (read-only).}
+    \item{\code{n_individuals}}{Number of training individuals (read-only).}
 
-\item{\code{n_variables}}{Number of variables (read-only).}
+    \item{\code{n_variables}}{Number of variables (read-only).}
 
-\item{\code{class_sizes}}{Size of each class (read-only).}
+    \item{\code{class_sizes}}{Size of each class (read-only).}
 
-\item{\code{class_proportions}}{Proportion of each class (read-only).}
+    \item{\code{class_proportions}}{Proportion of each class (read-only).}
 
-\item{\code{class_means}}{Mean of each class (read-only).}
+    \item{\code{class_means}}{Mean of each class (read-only).}
 
-\item{\code{within_covariance}}{Within-class covariance matrix W (read-only).}
+    \item{\code{within_covariance}}{Within-class covariance matrix W (read-only).}
 
-\item{\code{data_X}}{Training explanatory variables (read-only).}
+    \item{\code{data_X}}{Training explanatory variables (read-only).}
 
-\item{\code{data_y}}{Training classes (read-only).}
+    \item{\code{data_y}}{Training classes (read-only).}
 
-\item{\code{coefficients}}{Coefficients of the classification functions (read-only).
+    \item{\code{coefficients}}{Coefficients of the classification functions (read-only).
 A matrix (p + 1) x K: the intercept, then one coefficient per variable.}
-}
-\if{html}{\out{</div>}}
+  }
+  \if{html}{\out{</div>}}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-LDA-new}{\code{LDA$new()}}
-\item \href{#method-LDA-fit}{\code{LDA$fit()}}
-\item \href{#method-LDA-predict}{\code{LDA$predict()}}
-\item \href{#method-LDA-predict_proba}{\code{LDA$predict_proba()}}
-\item \href{#method-LDA-scores}{\code{LDA$scores()}}
-\item \href{#method-LDA-print}{\code{LDA$print()}}
-\item \href{#method-LDA-summary}{\code{LDA$summary()}}
-\item \href{#method-LDA-clone}{\code{LDA$clone()}}
-}
+  \itemize{
+    \item \href{#method-LDA-initialize}{\code{LDA$new()}}
+    \item \href{#method-LDA-fit}{\code{LDA$fit()}}
+    \item \href{#method-LDA-predict}{\code{LDA$predict()}}
+    \item \href{#method-LDA-predict_proba}{\code{LDA$predict_proba()}}
+    \item \href{#method-LDA-scores}{\code{LDA$scores()}}
+    \item \href{#method-LDA-print}{\code{LDA$print()}}
+    \item \href{#method-LDA-clone}{\code{LDA$clone()}}
+  }
 }
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LDA-new"></a>}}
-\if{latex}{\out{\hypertarget{method-LDA-new}{}}}
-\subsection{Method \code{new()}}{
-Abstract class: cannot be created directly.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$new()}\if{html}{\out{</div>}}
+\if{html}{\out{<a id="method-LDA-initialize"></a>}}
+\if{latex}{\out{\hypertarget{method-LDA-initialize}{}}}
+\subsection{\code{LDA$new()}}{
+  Abstract class: cannot be created directly.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$new()}
+    \if{html}{\out{</div>}}
+  }
 }
 
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA-fit"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA-fit}{}}}
-\subsection{Method \code{fit()}}{
-Fit the model on the observations X and y.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$fit(X, y)}\if{html}{\out{</div>}}
+\subsection{\code{LDA$fit()}}{
+  Fit the model on the observations X and y.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$fit(X, y)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{matrix (n x p).}
+      \item{\code{y}}{factor of length n.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{matrix (n x p).}
-
-\item{\code{y}}{factor of length n.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA-predict"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA-predict}{}}}
-\subsection{Method \code{predict()}}{
-Assign each individual of X to one of the classes.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$predict(X)}\if{html}{\out{</div>}}
+\subsection{\code{LDA$predict()}}{
+  Assign each individual of X to one of the classes.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$predict(X)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    \code{factor} of length n, with the same levels as y.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-\code{factor} of length n, with the same levels as y.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA-predict_proba"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA-predict_proba}{}}}
-\subsection{Method \code{predict_proba()}}{
-Membership probabilities of each individual of X for each class.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$predict_proba(X)}\if{html}{\out{</div>}}
+\subsection{\code{LDA$predict_proba()}}{
+  Membership probabilities of each individual of X for each class.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$predict_proba(X)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    \code{matrix} n x K.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-\code{matrix} n x K.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA-scores"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA-scores}{}}}
-\subsection{Method \code{scores()}}{
-Scores d_k(x) of the classification functions.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$scores(X)}\if{html}{\out{</div>}}
+\subsection{\code{LDA$scores()}}{
+  Scores d_k(x) of the classification functions.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$scores(X)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    \code{matrix} n x K.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-\code{matrix} n x K.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA-print"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA-print}{}}}
-\subsection{Method \code{print()}}{
-Print the model and, once fitted, its dimensions.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$print(...)}\if{html}{\out{</div>}}
+\subsection{\code{LDA$print()}}{
+  Print the model and, once fitted, its dimensions.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{...}}{Not used.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LDA-summary"></a>}}
-\if{latex}{\out{\hypertarget{method-LDA-summary}{}}}
-\subsection{Method \code{summary()}}{
-Print the class sizes and the coefficients of the
-classification functions.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$summary()}\if{html}{\out{</div>}}
-}
-
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{LDA$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

@@ -8,70 +8,91 @@ Class of a linear discriminant analysis model for high dimension.
 W is shrunk toward its diagonal (shrinkage of Schäfer and Strimmer, 2005).
 }
 \section{Super class}{
-\code{\link[ldapred:LDA]{ldapred::LDA}} -> \code{LDA_high_dim}
+\code{\link[ldapred:LDA]{LDA}} -> \code{LDA_high_dim}
 }
 \section{Active bindings}{
-\if{html}{\out{<div class="r6-active-bindings">}}
-\describe{
-\item{\code{shrinkage_intensity}}{Shrinkage intensity lambda (read-only).}
-}
-\if{html}{\out{</div>}}
+  \if{html}{\out{<div class="r6-active-bindings">}}
+  \describe{
+    \item{\code{shrinkage_intensity}}{Shrinkage intensity lambda (read-only).}
+  }
+  \if{html}{\out{</div>}}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-LDA_high_dim-print}{\code{LDA_high_dim$print()}}
-\item \href{#method-LDA_high_dim-clone}{\code{LDA_high_dim$clone()}}
+  \itemize{
+    \item \href{#method-LDA_high_dim-initialize}{\code{LDA_high_dim$new()}}
+    \item \href{#method-LDA_high_dim-print}{\code{LDA_high_dim$print()}}
+    \item \href{#method-LDA_high_dim-clone}{\code{LDA_high_dim$clone()}}
+  }
 }
-}
-\if{html}{\out{
-<details><summary>Inherited methods</summary>
+\if{html}{\out{<details open><summary>Inherited methods</summary>
 <ul>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="fit"><a href='../../ldapred/html/LDA.html#method-LDA-fit'><code>ldapred::LDA$fit()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="initialize"><a href='../../ldapred/html/LDA.html#method-LDA-initialize'><code>ldapred::LDA$initialize()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict"><a href='../../ldapred/html/LDA.html#method-LDA-predict'><code>ldapred::LDA$predict()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict_proba"><a href='../../ldapred/html/LDA.html#method-LDA-predict_proba'><code>ldapred::LDA$predict_proba()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="scores"><a href='../../ldapred/html/LDA.html#method-LDA-scores'><code>ldapred::LDA$scores()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="summary"><a href='../../ldapred/html/LDA.html#method-LDA-summary'><code>ldapred::LDA$summary()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="fit"><a href='../../ldapred/html/LDA.html#method-LDA-fit'><code>LDA$fit()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict"><a href='../../ldapred/html/LDA.html#method-LDA-predict'><code>LDA$predict()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict_proba"><a href='../../ldapred/html/LDA.html#method-LDA-predict_proba'><code>LDA$predict_proba()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="scores"><a href='../../ldapred/html/LDA.html#method-LDA-scores'><code>LDA$scores()</code></a></span></li>
 </ul>
-</details>
-}}
+</details>}}
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LDA_high_dim-initialize"></a>}}
+\if{latex}{\out{\hypertarget{method-LDA_high_dim-initialize}{}}}
+\subsection{\code{LDA_high_dim$new()}}{
+  Create a high-dimensional LDA.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA_high_dim$new(shrinkage = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{shrinkage}}{Shrinkage intensity in [0, 1], or \code{NULL}
+(default) to estimate it (Schäfer and Strimmer, 2005).}
+    }
+    \if{html}{\out{</div>}}
+  }
+}
+
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA_high_dim-print"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA_high_dim-print}{}}}
-\subsection{Method \code{print()}}{
-Print the model and, once fitted, its dimensions and
+\subsection{\code{LDA_high_dim$print()}}{
+  Print the model and, once fitted, its dimensions and
 the shrinkage intensity.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA_high_dim$print(...)}\if{html}{\out{</div>}}
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA_high_dim$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{...}}{Not used.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA_high_dim-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA_high_dim-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA_high_dim$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{LDA_high_dim$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA_high_dim$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

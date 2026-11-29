@@ -2,6 +2,7 @@
 
 export(CategoricalEncoder)
 export(LDA)
+export(LDAClassifier)
 export(LDA_classic)
 export(LDA_high_dim)
 export(Selection)
@@ -9,7 +10,11 @@ export(SelectionANOVA)
 export(SelectionBackward)
 export(SelectionForward)
 export(SelectionStepwise)
+export(run_app)
+export(train_test_split)
 importFrom(R6,R6Class)
-importFrom(stats,cov)
-importFrom(stats,pf)
-importFrom(stats,var)
+importFrom(stats,
+  cov,
+  pf,
+  var
+)

@@ -27,41 +27,41 @@ Université Lumière Lyon 2.
 SAS Institute, \emph{The STEPDISC Procedure}, SAS/STAT User's Guide.
 }
 \section{Super class}{
-\code{\link[ldapred:Selection]{ldapred::Selection}} -> \code{SelectionForward}
+\code{\link[ldapred:Selection]{Selection}} -> \code{SelectionForward}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-SelectionForward-clone}{\code{SelectionForward$clone()}}
+  \itemize{
+    \item \href{#method-SelectionForward-clone}{\code{SelectionForward$clone()}}
+  }
 }
-}
-\if{html}{\out{
-<details><summary>Inherited methods</summary>
+\if{html}{\out{<details><summary>Inherited methods</summary>
 <ul>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit"><a href='../../ldapred/html/Selection.html#method-Selection-fit'><code>ldapred::Selection$fit()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit_transform"><a href='../../ldapred/html/Selection.html#method-Selection-fit_transform'><code>ldapred::Selection$fit_transform()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="initialize"><a href='../../ldapred/html/Selection.html#method-Selection-initialize'><code>ldapred::Selection$initialize()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="print"><a href='../../ldapred/html/Selection.html#method-Selection-print'><code>ldapred::Selection$print()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="summary"><a href='../../ldapred/html/Selection.html#method-Selection-summary'><code>ldapred::Selection$summary()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="transform"><a href='../../ldapred/html/Selection.html#method-Selection-transform'><code>ldapred::Selection$transform()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit"><a href='../../ldapred/html/Selection.html#method-Selection-fit'><code>Selection$fit()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit_transform"><a href='../../ldapred/html/Selection.html#method-Selection-fit_transform'><code>Selection$fit_transform()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="initialize"><a href='../../ldapred/html/Selection.html#method-Selection-initialize'><code>Selection$initialize()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="print"><a href='../../ldapred/html/Selection.html#method-Selection-print'><code>Selection$print()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="summary"><a href='../../ldapred/html/Selection.html#method-Selection-summary'><code>Selection$summary()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="transform"><a href='../../ldapred/html/Selection.html#method-Selection-transform'><code>Selection$transform()</code></a></span></li>
 </ul>
-</details>
-}}
+</details>}}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-SelectionForward-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-SelectionForward-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{SelectionForward$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{SelectionForward$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{SelectionForward$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

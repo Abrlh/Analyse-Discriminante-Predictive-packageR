@@ -7,89 +7,89 @@
 Class of a basic predictive linear discriminant analysis model.
 }
 \section{Super class}{
-\code{\link[ldapred:LDA]{ldapred::LDA}} -> \code{LDA_classic}
+\code{\link[ldapred:LDA]{LDA}} -> \code{LDA_classic}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-LDA_classic-predict}{\code{LDA_classic$predict()}}
-\item \href{#method-LDA_classic-estimate}{\code{LDA_classic$estimate()}}
-\item \href{#method-LDA_classic-clone}{\code{LDA_classic$clone()}}
+  \itemize{
+    \item \href{#method-LDA_classic-predict}{\code{LDA_classic$predict()}}
+    \item \href{#method-LDA_classic-estimate}{\code{LDA_classic$estimate()}}
+    \item \href{#method-LDA_classic-clone}{\code{LDA_classic$clone()}}
+  }
 }
-}
-\if{html}{\out{
-<details><summary>Inherited methods</summary>
+\if{html}{\out{<details open><summary>Inherited methods</summary>
 <ul>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="fit"><a href='../../ldapred/html/LDA.html#method-LDA-fit'><code>ldapred::LDA$fit()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="initialize"><a href='../../ldapred/html/LDA.html#method-LDA-initialize'><code>ldapred::LDA$initialize()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict_proba"><a href='../../ldapred/html/LDA.html#method-LDA-predict_proba'><code>ldapred::LDA$predict_proba()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="print"><a href='../../ldapred/html/LDA.html#method-LDA-print'><code>ldapred::LDA$print()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="scores"><a href='../../ldapred/html/LDA.html#method-LDA-scores'><code>ldapred::LDA$scores()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="summary"><a href='../../ldapred/html/LDA.html#method-LDA-summary'><code>ldapred::LDA$summary()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="fit"><a href='../../ldapred/html/LDA.html#method-LDA-fit'><code>LDA$fit()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="initialize"><a href='../../ldapred/html/LDA.html#method-LDA-initialize'><code>LDA$initialize()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="predict_proba"><a href='../../ldapred/html/LDA.html#method-LDA-predict_proba'><code>LDA$predict_proba()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="print"><a href='../../ldapred/html/LDA.html#method-LDA-print'><code>LDA$print()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="LDA" data-id="scores"><a href='../../ldapred/html/LDA.html#method-LDA-scores'><code>LDA$scores()</code></a></span></li>
 </ul>
-</details>
-}}
+</details>}}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA_classic-predict"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA_classic-predict}{}}}
-\subsection{Method \code{predict()}}{
-Assign each individual of X to one of the classes.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA_classic$predict(X, d = NULL)}\if{html}{\out{</div>}}
+\subsection{\code{LDA_classic$predict()}}{
+  Assign each individual of X to one of the classes.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA_classic$predict(X, d = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
+      \item{\code{d}}{NULL to use the coefficients, or name of the score function to compare ("d" or "d_test").}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    \code{factor} of length n, with the same levels as y.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{one or several individuals (a vector for one individual, or a matrix n x p).}
-
-\item{\code{d}}{NULL to use the coefficients, or name of the score function to compare ("d" or "d_test").}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-\code{factor} of length n, with the same levels as y.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA_classic-estimate"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA_classic-estimate}{}}}
-\subsection{Method \code{estimate()}}{
-Estimate W with one of the estimation functions.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA_classic$estimate(X, y, method = "estimate_W")}\if{html}{\out{</div>}}
+\subsection{\code{LDA_classic$estimate()}}{
+  Estimate W with one of the estimation functions.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA_classic$estimate(X, y, method = "estimate_W")}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{matrix (n x p).}
+      \item{\code{y}}{factor of length n.}
+      \item{\code{method}}{name of the estimation function ("estimate_W" or "estimate_W_test").}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The matrix W (call it after fit).
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{matrix (n x p).}
-
-\item{\code{y}}{factor of length n.}
-
-\item{\code{method}}{name of the estimation function ("estimate_W" or "estimate_W_test").}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The matrix W (call it after fit).
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LDA_classic-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-LDA_classic-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{LDA_classic$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{LDA_classic$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LDA_classic$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

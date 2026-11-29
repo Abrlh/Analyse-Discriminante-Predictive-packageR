@@ -14,171 +14,182 @@ Input data must be preprocessed: numeric columns with names,
 no missing values.
 }
 \section{Active bindings}{
-\if{html}{\out{<div class="r6-active-bindings">}}
-\describe{
-\item{\code{slentry}}{Significance level to enter (read-only).}
+  \if{html}{\out{<div class="r6-active-bindings">}}
+  \describe{
+    \item{\code{slentry}}{Significance level to enter (read-only).}
 
-\item{\code{slstay}}{Significance level to stay (read-only).}
+    \item{\code{slstay}}{Significance level to stay (read-only).}
 
-\item{\code{max_iter}}{Maximum number of iterations (read-only).}
+    \item{\code{max_iter}}{Maximum number of iterations (read-only).}
 
-\item{\code{selected}}{Selected variables, in order of entry (read-only).}
+    \item{\code{selected}}{Selected variables, in order of entry (read-only).}
 
-\item{\code{history}}{Data frame, one row per action (read-only):
+    \item{\code{history}}{Data frame, one row per action (read-only):
 \code{step}, \code{action} (\code{"add"} or \code{"remove"}), \code{variable}, \code{lambda}
 (Wilks' lambda after the action), \code{lambda_p} (partial lambda),
 \code{R2_partial}, \code{F} and \code{p_value}.}
 
-\item{\code{is_fitted}}{\code{TRUE} once \code{fit()} has been called (read-only).}
-}
-\if{html}{\out{</div>}}
+    \item{\code{is_fitted}}{\code{TRUE} once \code{fit()} has been called (read-only).}
+  }
+  \if{html}{\out{</div>}}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-Selection-new}{\code{Selection$new()}}
-\item \href{#method-Selection-fit}{\code{Selection$fit()}}
-\item \href{#method-Selection-transform}{\code{Selection$transform()}}
-\item \href{#method-Selection-fit_transform}{\code{Selection$fit_transform()}}
-\item \href{#method-Selection-print}{\code{Selection$print()}}
-\item \href{#method-Selection-summary}{\code{Selection$summary()}}
-\item \href{#method-Selection-clone}{\code{Selection$clone()}}
-}
+  \itemize{
+    \item \href{#method-Selection-initialize}{\code{Selection$new()}}
+    \item \href{#method-Selection-fit}{\code{Selection$fit()}}
+    \item \href{#method-Selection-transform}{\code{Selection$transform()}}
+    \item \href{#method-Selection-fit_transform}{\code{Selection$fit_transform()}}
+    \item \href{#method-Selection-print}{\code{Selection$print()}}
+    \item \href{#method-Selection-summary}{\code{Selection$summary()}}
+    \item \href{#method-Selection-clone}{\code{Selection$clone()}}
+  }
 }
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-Selection-new"></a>}}
-\if{latex}{\out{\hypertarget{method-Selection-new}{}}}
-\subsection{Method \code{new()}}{
-Create a new selection object.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Selection$new(slentry = 0.15, slstay = 0.15, max_iter = 100)}\if{html}{\out{</div>}}
+\if{html}{\out{<a id="method-Selection-initialize"></a>}}
+\if{latex}{\out{\hypertarget{method-Selection-initialize}{}}}
+\subsection{\code{Selection$new()}}{
+  Create a new selection object.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Selection$new(slentry = 0.15, slstay = 0.15, max_iter = 100)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{slentry}}{Significance level to enter, in [0, 1]. Default 0.15.}
+      \item{\code{slstay}}{Significance level to stay, in [0, 1]. Default 0.15.}
+      \item{\code{max_iter}}{Maximum number of iterations. Default 100.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A new \code{Selection} object.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{slentry}}{Significance level to enter, in [0, 1]. Default 0.15.}
-
-\item{\code{slstay}}{Significance level to stay, in [0, 1]. Default 0.15.}
-
-\item{\code{max_iter}}{Maximum number of iterations. Default 100.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-A new \code{Selection} object.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-Selection-fit"></a>}}
 \if{latex}{\out{\hypertarget{method-Selection-fit}{}}}
-\subsection{Method \code{fit()}}{
-Select the variables of \code{X} that best separate the classes of \code{y}.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Selection$fit(X, y)}\if{html}{\out{</div>}}
+\subsection{\code{Selection$fit()}}{
+  Select the variables of \code{X} that best separate the classes of \code{y}.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Selection$fit(X, y)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{Numeric data frame or matrix (n x p).}
+      \item{\code{y}}{Class labels, of length n, with at least 2 classes.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{Numeric data frame or matrix (n x p).}
-
-\item{\code{y}}{Class labels, of length n, with at least 2 classes.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-Selection-transform"></a>}}
 \if{latex}{\out{\hypertarget{method-Selection-transform}{}}}
-\subsection{Method \code{transform()}}{
-Keep only the selected variables of a data set.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Selection$transform(X)}\if{html}{\out{</div>}}
+\subsection{\code{Selection$transform()}}{
+  Keep only the selected variables of a data set.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Selection$transform(X)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{Data frame or matrix containing the selected columns.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    \code{X} restricted to the selected columns.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{Data frame or matrix containing the selected columns.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-\code{X} restricted to the selected columns.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-Selection-fit_transform"></a>}}
 \if{latex}{\out{\hypertarget{method-Selection-fit_transform}{}}}
-\subsection{Method \code{fit_transform()}}{
-Shortcut for \code{fit(X, y)} followed by \code{transform(X)}.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Selection$fit_transform(X, y)}\if{html}{\out{</div>}}
+\subsection{\code{Selection$fit_transform()}}{
+  Shortcut for \code{fit(X, y)} followed by \code{transform(X)}.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Selection$fit_transform(X, y)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X, y}}{See \code{fit()}.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    \code{X} restricted to the selected columns.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X, y}}{See \code{fit()}.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-\code{X} restricted to the selected columns.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-Selection-print"></a>}}
 \if{latex}{\out{\hypertarget{method-Selection-print}{}}}
-\subsection{Method \code{print()}}{
-Print the parameters and, once fitted, the selected variables.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Selection$print(...)}\if{html}{\out{</div>}}
+\subsection{\code{Selection$print()}}{
+  Print the parameters and, once fitted, the selected variables.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Selection$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{...}}{Not used.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-Selection-summary"></a>}}
 \if{latex}{\out{\hypertarget{method-Selection-summary}{}}}
-\subsection{Method \code{summary()}}{
-Print the selection history (see \code{history}).
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Selection$summary()}\if{html}{\out{</div>}}
+\subsection{\code{Selection$summary()}}{
+  Print the selection history (see \code{history}).
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Selection$summary()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-Selection-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-Selection-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Selection$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{Selection$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Selection$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

@@ -29,65 +29,65 @@ Université Lumière Lyon 2.
 SAS Institute, \emph{The STEPDISC Procedure}, SAS/STAT User's Guide.
 }
 \section{Super class}{
-\code{\link[ldapred:Selection]{ldapred::Selection}} -> \code{SelectionStepwise}
+\code{\link[ldapred:Selection]{Selection}} -> \code{SelectionStepwise}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-SelectionStepwise-new}{\code{SelectionStepwise$new()}}
-\item \href{#method-SelectionStepwise-clone}{\code{SelectionStepwise$clone()}}
+  \itemize{
+    \item \href{#method-SelectionStepwise-initialize}{\code{SelectionStepwise$new()}}
+    \item \href{#method-SelectionStepwise-clone}{\code{SelectionStepwise$clone()}}
+  }
 }
-}
-\if{html}{\out{
-<details open><summary>Inherited methods</summary>
+\if{html}{\out{<details open><summary>Inherited methods</summary>
 <ul>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit"><a href='../../ldapred/html/Selection.html#method-Selection-fit'><code>ldapred::Selection$fit()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit_transform"><a href='../../ldapred/html/Selection.html#method-Selection-fit_transform'><code>ldapred::Selection$fit_transform()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="print"><a href='../../ldapred/html/Selection.html#method-Selection-print'><code>ldapred::Selection$print()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="summary"><a href='../../ldapred/html/Selection.html#method-Selection-summary'><code>ldapred::Selection$summary()</code></a></span></li>
-<li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="transform"><a href='../../ldapred/html/Selection.html#method-Selection-transform'><code>ldapred::Selection$transform()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit"><a href='../../ldapred/html/Selection.html#method-Selection-fit'><code>Selection$fit()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="fit_transform"><a href='../../ldapred/html/Selection.html#method-Selection-fit_transform'><code>Selection$fit_transform()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="print"><a href='../../ldapred/html/Selection.html#method-Selection-print'><code>Selection$print()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="summary"><a href='../../ldapred/html/Selection.html#method-Selection-summary'><code>Selection$summary()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="ldapred" data-topic="Selection" data-id="transform"><a href='../../ldapred/html/Selection.html#method-Selection-transform'><code>Selection$transform()</code></a></span></li>
 </ul>
-</details>
-}}
+</details>}}
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-SelectionStepwise-new"></a>}}
-\if{latex}{\out{\hypertarget{method-SelectionStepwise-new}{}}}
-\subsection{Method \code{new()}}{
-Create a new stepwise selection object.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{SelectionStepwise$new(slentry = 0.15, slstay = 0.15, max_iter = 100)}\if{html}{\out{</div>}}
+\if{html}{\out{<a id="method-SelectionStepwise-initialize"></a>}}
+\if{latex}{\out{\hypertarget{method-SelectionStepwise-initialize}{}}}
+\subsection{\code{SelectionStepwise$new()}}{
+  Create a new stepwise selection object.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{SelectionStepwise$new(slentry = 0.15, slstay = 0.15, max_iter = 100)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{slentry}}{Significance level to enter, in [0, 1]. Default 0.15.}
+      \item{\code{slstay}}{Significance level to stay, >= \code{slentry}. Default 0.15.}
+      \item{\code{max_iter}}{Maximum number of iterations. Default 100.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A new \code{SelectionStepwise} object.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{slentry}}{Significance level to enter, in [0, 1]. Default 0.15.}
-
-\item{\code{slstay}}{Significance level to stay, >= \code{slentry}. Default 0.15.}
-
-\item{\code{max_iter}}{Maximum number of iterations. Default 100.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-A new \code{SelectionStepwise} object.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-SelectionStepwise-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-SelectionStepwise-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{SelectionStepwise$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{SelectionStepwise$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{SelectionStepwise$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

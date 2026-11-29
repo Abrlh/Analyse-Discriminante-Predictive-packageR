@@ -26,161 +26,178 @@ enc$summary()
 
 }
 \section{Active bindings}{
-\if{html}{\out{<div class="r6-active-bindings">}}
-\describe{
-\item{\code{min_freq}}{Minimum frequency of a level (read-only).}
+  \if{html}{\out{<div class="r6-active-bindings">}}
+  \describe{
+    \item{\code{min_freq}}{Minimum frequency of a level (read-only).}
 
-\item{\code{levels}}{Levels kept for each categorical variable (read-only).}
+    \item{\code{levels}}{Levels kept for each categorical variable (read-only).}
 
-\item{\code{reference}}{Reference level of each categorical variable (read-only).}
+    \item{\code{reference}}{Reference level of each categorical variable (read-only).}
 
-\item{\code{output_names}}{Output column names, \code{variable_level} for
+    \item{\code{output_names}}{Output column names, \code{variable_level} for
 indicators (read-only).}
 
-\item{\code{is_fitted}}{TRUE once \code{fit()} has been called (read-only).}
-}
-\if{html}{\out{</div>}}
+    \item{\code{dummies}}{Named list giving, for each encoded categorical
+variable, the names of its indicator columns (read-only).}
+
+    \item{\code{is_fitted}}{TRUE once \code{fit()} has been called (read-only).}
+  }
+  \if{html}{\out{</div>}}
 }
 \section{Methods}{
 \subsection{Public methods}{
-\itemize{
-\item \href{#method-CategoricalEncoder-new}{\code{CategoricalEncoder$new()}}
-\item \href{#method-CategoricalEncoder-fit}{\code{CategoricalEncoder$fit()}}
-\item \href{#method-CategoricalEncoder-transform}{\code{CategoricalEncoder$transform()}}
-\item \href{#method-CategoricalEncoder-fit_transform}{\code{CategoricalEncoder$fit_transform()}}
-\item \href{#method-CategoricalEncoder-print}{\code{CategoricalEncoder$print()}}
-\item \href{#method-CategoricalEncoder-summary}{\code{CategoricalEncoder$summary()}}
-\item \href{#method-CategoricalEncoder-clone}{\code{CategoricalEncoder$clone()}}
-}
+  \itemize{
+    \item \href{#method-CategoricalEncoder-initialize}{\code{CategoricalEncoder$new()}}
+    \item \href{#method-CategoricalEncoder-fit}{\code{CategoricalEncoder$fit()}}
+    \item \href{#method-CategoricalEncoder-transform}{\code{CategoricalEncoder$transform()}}
+    \item \href{#method-CategoricalEncoder-fit_transform}{\code{CategoricalEncoder$fit_transform()}}
+    \item \href{#method-CategoricalEncoder-print}{\code{CategoricalEncoder$print()}}
+    \item \href{#method-CategoricalEncoder-summary}{\code{CategoricalEncoder$summary()}}
+    \item \href{#method-CategoricalEncoder-clone}{\code{CategoricalEncoder$clone()}}
+  }
 }
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-CategoricalEncoder-new"></a>}}
-\if{latex}{\out{\hypertarget{method-CategoricalEncoder-new}{}}}
-\subsection{Method \code{new()}}{
-Create a new encoder.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{CategoricalEncoder$new(min_freq = 0.01)}\if{html}{\out{</div>}}
+\if{html}{\out{<a id="method-CategoricalEncoder-initialize"></a>}}
+\if{latex}{\out{\hypertarget{method-CategoricalEncoder-initialize}{}}}
+\subsection{\code{CategoricalEncoder$new()}}{
+  Create a new encoder.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CategoricalEncoder$new(min_freq = 0.01)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{min_freq}}{Minimum frequency of a level, in [0, 1]. Default 0.01.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A new \code{CategoricalEncoder} object.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{min_freq}}{Minimum frequency of a level, in [0, 1]. Default 0.01.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-A new \code{CategoricalEncoder} object.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-CategoricalEncoder-fit"></a>}}
 \if{latex}{\out{\hypertarget{method-CategoricalEncoder-fit}{}}}
-\subsection{Method \code{fit()}}{
-Learn the levels, the references and the output columns.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{CategoricalEncoder$fit(X)}\if{html}{\out{</div>}}
+\subsection{\code{CategoricalEncoder$fit()}}{
+  Learn the levels, the references and the output columns.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CategoricalEncoder$fit(X)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{Data frame or matrix with column names, no missing values.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{Data frame or matrix with column names, no missing values.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-CategoricalEncoder-transform"></a>}}
 \if{latex}{\out{\hypertarget{method-CategoricalEncoder-transform}{}}}
-\subsection{Method \code{transform()}}{
-Encode a data set with what was learned in \code{fit()}.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{CategoricalEncoder$transform(X)}\if{html}{\out{</div>}}
+\subsection{\code{CategoricalEncoder$transform()}}{
+  Encode a data set with what was learned in \code{fit()}.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CategoricalEncoder$transform(X)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{Data frame or matrix with the columns used in \code{fit()}.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Numeric matrix with \code{output_names} as column names.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{Data frame or matrix with the columns used in \code{fit()}.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-Numeric matrix with \code{output_names} as column names.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-CategoricalEncoder-fit_transform"></a>}}
 \if{latex}{\out{\hypertarget{method-CategoricalEncoder-fit_transform}{}}}
-\subsection{Method \code{fit_transform()}}{
-Shortcut for \code{fit(X)} followed by \code{transform(X)}.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{CategoricalEncoder$fit_transform(X)}\if{html}{\out{</div>}}
+\subsection{\code{CategoricalEncoder$fit_transform()}}{
+  Shortcut for \code{fit(X)} followed by \code{transform(X)}.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CategoricalEncoder$fit_transform(X)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{X}}{See \code{fit()}.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    See \code{transform()}.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{X}}{See \code{fit()}.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-See \code{transform()}.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-CategoricalEncoder-print"></a>}}
 \if{latex}{\out{\hypertarget{method-CategoricalEncoder-print}{}}}
-\subsection{Method \code{print()}}{
-Print the parameter and, once fitted, the number of columns.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{CategoricalEncoder$print(...)}\if{html}{\out{</div>}}
+\subsection{\code{CategoricalEncoder$print()}}{
+  Print the parameter and, once fitted, the number of columns.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CategoricalEncoder$print(...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{...}}{Not used.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The object itself, invisibly.
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{...}}{Not used.}
-}
-\if{html}{\out{</div>}}
-}
-\subsection{Returns}{
-The object itself, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-CategoricalEncoder-summary"></a>}}
 \if{latex}{\out{\hypertarget{method-CategoricalEncoder-summary}{}}}
-\subsection{Method \code{summary()}}{
-Print one row per encoded variable: levels, reference, \code{"other"}.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{CategoricalEncoder$summary()}\if{html}{\out{</div>}}
+\subsection{\code{CategoricalEncoder$summary()}}{
+  Print one row per encoded variable: levels, reference, \code{"other"}.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CategoricalEncoder$summary()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The printed data frame, invisibly.
+  }
 }
 
-\subsection{Returns}{
-The printed data frame, invisibly.
-}
-}
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-CategoricalEncoder-clone"></a>}}
 \if{latex}{\out{\hypertarget{method-CategoricalEncoder-clone}{}}}
-\subsection{Method \code{clone()}}{
-The objects of this class are cloneable with this method.
-\subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{CategoricalEncoder$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\subsection{\code{CategoricalEncoder$clone()}}{
+  The objects of this class are cloneable with this method.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{CategoricalEncoder$clone(deep = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{deep}}{Whether to make a deep clone.}
+    }
+    \if{html}{\out{</div>}}
+  }
 }
 
-\subsection{Arguments}{
-\if{html}{\out{<div class="arguments">}}
-\describe{
-\item{\code{deep}}{Whether to make a deep clone.}
-}
-\if{html}{\out{</div>}}
-}
-}
 }

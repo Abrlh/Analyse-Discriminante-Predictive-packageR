@@ -1,1 +1,376 @@
-# Analyse-Discriminante-Predictive-packageR
+# ldapred: Predictive Linear Discriminant Analysis
+
+`ldapred` is an R package for **predictive linear discriminant analysis (LDA)**
+of a categorical target with two or more classes. It offers:
+
+- an **R6 class**, `LDAClassifier`, with a scikit-learn style interface:
+  `$fit()`, `$predict()`, `$predict_proba()`, `$print()`, `$summary()`;
+- **numeric and categorical predictors** (dummy coding) and missing values;
+- the **classification functions** (coefficients of the model);
+- a **global evaluation** of the model (confusion matrix, accuracy, Wilks'
+  lambda with Rao's F test) and the **relevance of each variable** (partial
+  F tests);
+- **variable selection**: forward, backward and stepwise (as in SAS PROC
+  STEPDISC), and an ANOVA filter for high-dimensional data;
+- a **high-dimensional LDA** with shrinkage, for more variables than
+  observations;
+- an interactive **Shiny application**.
+
+Results are identical to `MASS::lda()` (see [Validation](#validation)) and
+the package is faster on large data sets (see [Performance](#performance)).
+
+---
+
+## Contents
+
+1. [Installation](#installation)
+2. [Quick start](#quick-start)
+3. [Reading the results](#reading-the-results)
+4. [Predicting new observations](#predicting-new-observations)
+5. [Variable selection](#variable-selection)
+6. [High-dimensional data](#high-dimensional-data)
+7. [The Shiny application](#the-shiny-application)
+8. [Reference](#reference)
+9. [Validation](#validation)
+10. [Performance](#performance)
+11. [Repository structure](#repository-structure)
+
+---
+
+## Installation
+
+Install the package directly from GitHub with `remotes`:
+
+```r
+install.packages("remotes")
+remotes::install_github("Abrlh/Analyse-Discriminante-Predictive-packageR",
+                        dependencies = TRUE)
+```
+
+`dependencies = TRUE` also installs the packages used by the Shiny
+application (`shiny`, `bslib`, `bsicons`, `DT`, `readxl`).
+
+**Offline installation (plan B).** A source archive `ldapred_1.0.0.tar.gz` is
+provided in the repository:
+
+```r
+install.packages("ldapred_1.0.0.tar.gz", repos = NULL, type = "source")
+```
+
+Then load the package:
+
+```r
+library(ldapred)
+```
+
+---
+
+## Quick start
+
+The package includes the example data set `palmer_penguins`: 344 penguins of
+three species (Adelie, Chinstrap, Gentoo), with four numeric measurements,
+two categorical variables (`island`, `sex`) and some missing values.
+
+```r
+head(palmer_penguins)
+?palmer_penguins
+```
+
+Split the data into a training and a test sample (stratified and
+reproducible), then fit the model:
+
+```r
+split <- train_test_split(palmer_penguins[, -1], palmer_penguins$species,
+                          test_size = 0.3, seed = 123)
+
+model <- LDAClassifier$new()
+model$fit(split$X_train, split$y_train)
+model
+```
+
+`$fit()` checks the data, removes the rows with missing values (with a
+warning), encodes the categorical variables, fits the LDA and computes the
+evaluation indicators. `print(model)` gives a short description:
+method, number of observations, variables and classes.
+
+---
+
+## Reading the results
+
+`$summary()` prints the detailed results:
+
+```r
+model$summary()
+```
+
+Each part can also be accessed as a field of the object:
+
+| Field | Content | How to read it |
+|---|---|---|
+| `model$coefficients` | Classification functions: one column per class, the first row (`intercept`) is the constant | An observation is assigned to the class with the highest score `intercept + sum(coefficient x value)` |
+| `model$confusion`, `model$accuracy` | Classification of the training data | The training accuracy is **optimistic**: use a test sample (below) |
+| `model$wilks` | Wilks' lambda and Rao's F test | Lambda close to 0 and small p-value: the classes are well separated |
+| `model$variable_tests` | Partial lambda, partial R², F and p-value of each variable, given all the others | A large p-value means the variable brings nothing more than the others |
+| `model$selected_vars` | Encoded variables used by the model | Categorical variables appear as dummies, e.g. `island_Dream`, `sex_female` |
+
+**Categorical predictors.** Each categorical variable is replaced by one 0/1
+column per level, except the most frequent level (the reference). For
+example, `island` becomes `island_Dream` and `island_Torgersen`, with
+`Biscoe` (the most frequent island) as the reference. Levels rarer than 1 %
+of the observations are grouped into a level `"other"`, and a level never
+seen during fitting is treated as `"other"` (or as the reference), with a
+warning.
+
+---
+
+## Predicting new observations
+
+```r
+# Predicted classes and membership probabilities
+model$predict(split$X_test)
+model$predict_proba(split$X_test)
+
+# Evaluation on the test sample (observations not used for fitting)
+model$evaluate(split$X_test, split$y_test)   # confusion matrix and accuracy
+model$score(split$X_test, split$y_test)      # accuracy only
+```
+
+`$predict()` returns a factor with one class per row of `X`, and
+`$predict_proba()` a matrix with one row per observation and one column per
+class. Rows with missing values get `NA`, so the output always has the size
+of `X`.
+
+---
+
+## Variable selection
+
+Three strategies based on Wilks' lambda are available:
+
+| `selection` | Principle | Thresholds used |
+|---|---|---|
+| `"forward"` | Starts with no variable and adds the most significant one while its p-value ≤ `slentry` | `slentry` |
+| `"backward"` | Starts with all variables and removes the least significant one while its p-value > `slstay` | `slstay` |
+| `"stepwise"` | Forward, but a variable that has become non-significant can be removed | `slentry` ≤ `slstay` |
+
+```r
+sel <- LDAClassifier$new(selection = "stepwise", slentry = 0.05, slstay = 0.05)
+sel$fit(split$X_train, split$y_train)
+sel$selected_vars
+sel$selection_history   # one row per step: variable, Wilks' lambda, F, p-value
+```
+
+A categorical variable is kept **as a whole**: if one of its dummies is
+selected, all of them are kept.
+
+---
+
+## High-dimensional data
+
+When there are more variables than observations, the within-class
+covariance matrix *W* cannot be inverted and the classic LDA cannot be used.
+The high-dimensional LDA (`method = "highdim"`) shrinks *W* toward its
+diagonal: *W*<sub>λ</sub> = (1 − λ) *W* + λ diag(*W*), with λ estimated from
+the data (Schäfer and Strimmer, 2005) or given by `shrinkage`.
+
+The data set `simu_highdim` has 90 observations and 150 variables, of which
+only `V001` to `V005` separate the 3 classes:
+
+```r
+split_hd <- train_test_split(simu_highdim[, -1], simu_highdim$class, seed = 1)
+
+# The classic LDA refuses: more variables than n - K
+try(LDAClassifier$new()$fit(split_hd$X_train, split_hd$y_train))
+
+# High-dimensional LDA on all the variables
+hd <- LDAClassifier$new(method = "highdim")
+hd$fit(split_hd$X_train, split_hd$y_train)
+hd$shrinkage
+hd$score(split_hd$X_test, split_hd$y_test)
+
+# With a forward selection: finds the informative variables
+fw <- LDAClassifier$new(method = "highdim", selection = "forward", slentry = 0.01)
+fw$fit(split_hd$X_train, split_hd$y_train)
+fw$selected_vars
+fw$score(split_hd$X_test, split_hd$y_test)
+```
+
+The selection keeps most of the informative variables and removes the
+noise, which improves the accuracy on the test sample.
+
+**Bonus: a real example.** The `Khan` data (package `ISLR2`) has 2,308 gene
+expression measurements for 83 tumours of 4 types:
+
+```r
+# install.packages("ISLR2")
+library(ISLR2)
+khan <- LDAClassifier$new(method = "highdim")
+khan$fit(as.data.frame(Khan$xtrain), factor(Khan$ytrain))
+khan$score(as.data.frame(Khan$xtest), factor(Khan$ytest))
+```
+
+---
+
+## The Shiny application
+
+```r
+run_app()
+```
+
+The application follows four steps, one tab each:
+
+1. **Data**: load a file (tab-separated text, CSV or XLSX), a file from a
+   URL, or the example data set (button *Manchots de Palmer*).
+2. **Variables**: choose the target, the explanatory and the illustrative
+   variables, the LDA method, the variable selection and its thresholds,
+   and an optional test sample.
+3. **Results**: key indicators, confusion matrix, global test, relevance of
+   the variables, selection steps and classification functions.
+4. **Prediction**: predict one observation (form) or a whole file, and
+   download the predictions.
+
+Two example files are installed with the package:
+
+```r
+system.file("extdata", "palmer_penguins.txt", package = "ldapred")      # to fit a model
+system.file("extdata", "palmer_penguins_new.txt", package = "ldapred")  # 12 new penguins to predict
+```
+
+The *Prediction* tab also has a button to load the 12 new penguins directly.
+
+---
+
+## Reference
+
+### `LDAClassifier$new()`
+
+| Argument | Default | Description |
+|---|---|---|
+| `method` | `"classic"` | `"classic"` or `"highdim"` (shrinkage of *W*) |
+| `selection` | `"none"` | `"none"`, `"forward"`, `"backward"` or `"stepwise"` |
+| `slentry` | `0.15` | Significance level to enter a variable |
+| `slstay` | `0.15` | Significance level to stay in the model |
+| `max_iter` | `100` | Maximum number of selection steps |
+| `shrinkage` | `NULL` | Shrinkage intensity in [0, 1] for `"highdim"` (`NULL`: estimated) |
+
+### Methods
+
+| Method | Description |
+|---|---|
+| `$fit(X, y)` | Fits the model (`X`: data frame, `y`: factor) |
+| `$predict(X)` | Predicted classes (factor) |
+| `$predict_proba(X)` | Membership probabilities (matrix) |
+| `$evaluate(X, y)` | Confusion matrix and accuracy on new data |
+| `$score(X, y)` | Accuracy on new data |
+| `$print()` / `$summary()` | Short / detailed description |
+
+### Other functions and data sets
+
+| Name | Description |
+|---|---|
+| `train_test_split()` | Stratified split into training and test samples |
+| `run_app()` | Launches the Shiny application |
+| `palmer_penguins` | Example data set (344 penguins, numeric and categorical) |
+| `simu_highdim` | Simulated high-dimensional data (90 × 150) |
+
+Full documentation: `?LDAClassifier`, `?ldapred`, `?palmer_penguins`,
+`?simu_highdim`, `?train_test_split`, `?run_app`.
+
+---
+
+## Validation
+
+The predicted classes and posterior probabilities are identical to those of
+the reference implementation `MASS::lda()`, on `iris` and on
+`palmer_penguins` with categorical predictors (largest difference about
+10<sup>-14</sup>, the precision of the computer). These comparisons are part
+of the automatic tests of the package.
+
+```r
+library(MASS)
+df <- na.omit(palmer_penguins)
+ours <- LDAClassifier$new()$fit(df[, -1], df$species)
+ref  <- lda(species ~ ., data = df)
+all(ours$predict(df) == predict(ref, df)$class)                 # TRUE
+max(abs(ours$predict_proba(df) - predict(ref, df)$posterior))  # ~ 1e-14
+```
+
+---
+
+## Performance
+
+Median time on simulated data (3 classes), compared with `MASS::lda()`:
+
+| Data | `MASS::lda()` | ldapred: LDA only | ldapred: complete `$fit()` |
+|---|---|---|---|
+| n = 300,000, p = 20 | 1.35 s | 0.18 s | 0.77 s |
+| n = 10,000, p = 200 | 2.13 s | 0.22 s | 0.75 s |
+
+The complete `$fit()` also checks and encodes the data and computes all the
+evaluation indicators, and is still faster than `MASS::lda()` alone.
+Prediction is about 12 times faster than `predict()` of `MASS` for
+300,000 observations, and the time grows linearly with the number of
+observations.
+
+![Time according to n](dev/benchmark_results/temps_selon_n.png)
+![Time according to p](dev/benchmark_results/temps_selon_p.png)
+
+The benchmark can be run again with `source("dev/benchmark.R")` (it also
+includes the large real data set Covertype, 581,012 observations).
+
+---
+
+## Repository structure
+
+```
+R/
+  LDAClassifier.R        main class (orchestrates the steps) + train_test_split()
+  preprocessing.R        preparation of the data: checks of compatibility,
+                         missing values (class Preprocessor)
+  categorical_encoder.R  dummy coding of the categorical variables
+                         (class CategoricalEncoder)
+  lda.R                  abstract LDA class
+  lda_classic.R          classic LDA
+  lda_high_dim.R         high-dimensional LDA (shrinkage)
+  selection.R            variable selection (forward, backward, stepwise,
+                         ANOVA filter)
+  Summary.R              evaluation of the model (confusion, Wilks, partial F)
+  checks.R               checks of the inputs
+  run_app.R              launches the Shiny application
+  data.R                 documentation of the data sets
+  ldapred-package.R      help page of the package (?ldapred)
+inst/app/                Shiny application
+inst/extdata/            example files for the application
+data/, data-raw/         data sets and the scripts that create them
+tests/testthat/          automatic tests
+dev/                     benchmark script and results
+```
+
+Steps of `LDAClassifier$fit(X, y)`:
+
+```
+checks  ->  Preprocessor (NA, CategoricalEncoder)  ->  Selection (optional)
+        ->  LDA_classic / LDA_high_dim  ->  Summary
+```
+
+---
+
+## References
+
+- Rakotomalala R., *Analyse discriminante linéaire prédictive*, course
+  notes, Université Lumière Lyon 2.
+- Rao C. R. (1951), An asymptotic expansion of the distribution of Wilks'
+  criterion, *Bulletin of the International Statistical Institute*, 33,
+  177-180.
+- Schäfer J., Strimmer K. (2005), A shrinkage approach to large-scale
+  covariance matrix estimation and implications for functional genomics,
+  *Statistical Applications in Genetics and Molecular Biology*, 4(1).
+- SAS Institute, *The STEPDISC Procedure*, SAS/STAT User's Guide.
+- Gorman K. B., Williams T. D., Fraser W. R. (2014), Ecological sexual
+  dimorphism and environmental variability within a community of Antarctic
+  penguins (genus *Pygoscelis*), *PLoS ONE*, 9(3), e90081.
+- Venables W. N., Ripley B. D. (2002), *Modern Applied Statistics with S*,
+  4th edition, Springer (package `MASS`).
+
+## License
+
+MIT © ldapred team

@@ -1,39 +1,41 @@
 # =============================================================================
-# Benchmark de performance du package ldapred
+# Performance benchmark of the ldapred package
 # =============================================================================
-# Mesure le temps de calcul de ldapred selon le nombre d'individus (n) et de
-# variables (p), et le compare à la référence MASS::lda().
+# Measures the computing time of ldapred according to the number of
+# observations (n) and of variables (p), and compares it with the reference
+# MASS::lda().
 #
-# Trois mesures sont comparées :
-#   - MASS_fit        : MASS::lda() (référence)
-#   - ldapred_LDA_fit : la LDA seule (LDA_classic), même travail que MASS
-#   - ldapred_complet : tout le pipeline LDAClassifier$fit() (vérifications,
-#                       codage, LDA, matrice de confusion, Wilks, F partiels)
+# Parts 1 and 2 compare three measures:
+#   - MASS_fit        : MASS::lda() (reference)
+#   - ldapred_LDA_fit : the LDA alone (LDA_classic), same work as MASS
+#   - ldapred_complet : the whole LDAClassifier$fit() pipeline (checks,
+#                       encoding, LDA, confusion matrix, Wilks, partial F)
+# Part 3 measures the complete chain with categorical variables and the
+# stepwise selection.
 #
-# À lancer depuis la racine du projet (dure quelques minutes) :
+# To run from the root of the project (takes a few minutes):
 #   source("dev/benchmark.R")
-# Les résultats (CSV et graphiques PNG) sont écrits dans dev/benchmark_results/.
+# The results (CSV files and PNG plots) are written in dev/benchmark_results/.
 # =============================================================================
 
 devtools::load_all()
 if (!requireNamespace("MASS", quietly = TRUE)) {
-  stop("Le package MASS est nécessaire pour la comparaison.")
+  stop("The MASS package is needed for the comparison.")
 }
 
-# --- Paramètres --------------------------------------------------------------
-reps          <- 3                         # répétitions (on garde la médiane)
-n_values      <- c(1e3, 1e4, 1e5, 3e5)     # tailles d'échantillon (partie 1)
-p_values      <- c(10, 50, 100, 200)       # nombres de variables (partie 2)
-run_covertype <- FALSE                     # TRUE : partie 3 (télécharge ~11 Mo)
+# --- Parameters --------------------------------------------------------------
+reps     <- 3                         # repetitions (the median is kept)
+n_values <- c(1e3, 1e4, 1e5, 3e5)     # sample sizes (part 1)
+p_values <- c(10, 50, 100, 200)       # numbers of variables (part 2)
 
 out_dir <- "dev/benchmark_results"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 set.seed(1)
 
-# --- Outils ------------------------------------------------------------------
+# --- Tools -------------------------------------------------------------------
 
-# Données simulées : n individus, p variables numériques, K classes dont les
-# moyennes sont décalées
+# Simulated data: n observations, p numeric variables, K classes with
+# shifted means
 simule <- function(n, p, K = 3) {
   y <- factor(sample(paste0("C", seq_len(K)), n, replace = TRUE))
   Z <- matrix(stats::rnorm(n * p), n, p) + as.integer(y)
@@ -41,12 +43,12 @@ simule <- function(n, p, K = 3) {
   list(X = as.data.frame(Z), Z = Z, y = y)
 }
 
-# Temps médian (en secondes) de `reps` exécutions d'une fonction
+# Median time (in seconds) of `reps` runs of a function
 chrono <- function(f) {
   stats::median(replicate(reps, system.time(f())[["elapsed"]]))
 }
 
-# Graphique log-log du temps de calcul
+# Log-log plot of the computing time
 trace_temps <- function(res, x, fichier, titre, xlab) {
   cols <- c(MASS_fit = "grey40", ldapred_LDA_fit = "#0f766e",
             ldapred_complet = "#4f46e5")
@@ -65,13 +67,13 @@ trace_temps <- function(res, x, fichier, titre, xlab) {
   grDevices::dev.off()
 }
 
-# --- Partie 1 : temps selon n (p = 20) ---------------------------------------
-cat("\n== Partie 1 : temps selon le nombre d'individus n (p = 20) ==\n")
+# --- Part 1: time according to n (p = 20) ------------------------------------
+cat("\n== Part 1: time according to the number of observations n (p = 20) ==\n")
 res_n <- NULL
 for (n in n_values) {
   d <- simule(n, p = 20)
-  m <- LDA_classic$new()$fit(d$Z, d$y)     # modèles déjà entraînés,
-  r <- MASS::lda(d$Z, d$y)                 # pour mesurer la prédiction
+  m <- LDA_classic$new()$fit(d$Z, d$y)     # models already fitted,
+  r <- MASS::lda(d$Z, d$y)                 # to measure the prediction
   res_n <- rbind(res_n, data.frame(
     n               = n,
     MASS_fit        = chrono(function() MASS::lda(d$Z, d$y)),
@@ -86,8 +88,8 @@ utils::write.csv(res_n, file.path(out_dir, "temps_selon_n.csv"), row.names = FAL
 trace_temps(res_n, "n", "temps_selon_n.png",
             "Temps d'apprentissage selon n (p = 20)", "Nombre d'individus n")
 
-# --- Partie 2 : temps selon p (n = 10 000) -----------------------------------
-cat("\n== Partie 2 : temps selon le nombre de variables p (n = 10 000) ==\n")
+# --- Part 2: time according to p (n = 10,000) --------------------------------
+cat("\n== Part 2: time according to the number of variables p (n = 10,000) ==\n")
 res_p <- NULL
 for (p in p_values) {
   d <- simule(1e4, p)
@@ -103,45 +105,41 @@ utils::write.csv(res_p, file.path(out_dir, "temps_selon_p.csv"), row.names = FAL
 trace_temps(res_p, "p", "temps_selon_p.png",
             "Temps d'apprentissage selon p (n = 10 000)", "Nombre de variables p")
 
-# --- Partie 3 (optionnelle) : un vrai gros jeu, Covertype --------------------
-# 581 012 parcelles de forêt, 7 types de couvert, 10 variables numériques et
-# 2 variables catégorielles (zone : 4 modalités, type de sol : 40 modalités).
-# Source : Blackard J. (1998), Covertype, UCI Machine Learning Repository,
-# https://doi.org/10.24432/C50K5N (réutilisation libre en citant les auteurs).
-if (run_covertype) {
-  cat("\n== Partie 3 : Covertype (téléchargement puis mesures) ==\n")
-  url <- paste0("https://archive.ics.uci.edu/ml/machine-learning-databases/",
-                "covtype/covtype.data.gz")
-  tmp <- tempfile(fileext = ".gz")
-  utils::download.file(url, tmp, mode = "wb")
-  cov <- utils::read.csv(gzfile(tmp), header = FALSE)
+# --- Part 3: complete chain (encoding, selection, LDA) -----------------------
+# Mixed simulated data: 20 numeric and 2 categorical variables, 3 classes.
+# Compared with the native encoding of R (model.matrix) followed by
+# MASS::lda(), which does no selection.
+cat("\n== Part 3: complete chain, with categorical variables and selection ==\n")
+set.seed(2026)
 
-  # 10 numériques + regroupement des indicatrices en 2 variables catégorielles
-  X_cov <- cov[, 1:10]
-  names(X_cov) <- c("elevation", "aspect", "slope", "h_dist_hydrology",
-                    "v_dist_hydrology", "h_dist_roadways", "hillshade_9am",
-                    "hillshade_noon", "hillshade_3pm", "h_dist_fire_points")
-  X_cov$wilderness <- factor(paste0("W", max.col(as.matrix(cov[, 11:14]))))
-  X_cov$soil <- factor(sprintf("S%02d", max.col(as.matrix(cov[, 15:54]))))
-  y_cov <- factor(cov[, 55])
-
-  res_cov <- NULL
-  for (n in c(5e4, 1e5, 3e5, nrow(X_cov))) {
-    idx <- sort(sample(nrow(X_cov), n))
-    X <- X_cov[idx, ]
-    y <- droplevels(y_cov[idx])
-    df <- data.frame(y = y, X)
-    # tryCatch : un type de sol très rare peut rendre W non inversible
-    t_ldapred <- tryCatch(chrono(function() LDAClassifier$new()$fit(X, y)),
-                          error = function(e) { message(conditionMessage(e)); NA })
-    t_mass <- tryCatch(chrono(function() MASS::lda(y ~ ., data = df)),
-                       error = function(e) { message(conditionMessage(e)); NA })
-    res_cov <- rbind(res_cov, data.frame(n = n, MASS_fit = t_mass,
-                                         ldapred_complet = t_ldapred))
-    print(res_cov)
-  }
-  utils::write.csv(res_cov, file.path(out_dir, "temps_covertype.csv"),
-                   row.names = FALSE)
+simu_mixed <- function(n, p) {
+  y <- factor(sample(c("A", "B", "C"), n, replace = TRUE))
+  X <- as.data.frame(matrix(stats::rnorm(n * p), n, p))
+  X[, 1:3] <- X[, 1:3] + as.integer(y)                            # 3 useful variables
+  X$cat1 <- factor(sample(letters[1:4], n, replace = TRUE))       # noise
+  X$cat2 <- factor(ifelse(stats::runif(n) < 0.7, as.character(y), "A"))  # useful
+  list(X = X, y = y)
 }
 
-cat("\nRésultats enregistrés dans", out_dir, "\n")
+pen <- palmer_penguins[stats::complete.cases(palmer_penguins), ]
+cases <- list(
+  "Penguins (n = 333, p = 6)"      = list(X = pen[, -1], y = pen$species),
+  "Simulated (n = 10,000, p = 22)"  = simu_mixed(1e4, 20),
+  "Simulated (n = 100,000, p = 22)" = simu_mixed(1e5, 20),
+  "Simulated (n = 300,000, p = 22)" = simu_mixed(3e5, 20)
+)
+
+res_chain <- do.call(rbind, lapply(names(cases), function(nm) {
+  d <- cases[[nm]]
+  data.frame(
+    data         = nm,
+    no_selection = chrono(function() LDAClassifier$new()$fit(d$X, d$y)),
+    stepwise     = chrono(function() LDAClassifier$new(selection = "stepwise")$fit(d$X, d$y)),
+    MASS         = chrono(function() MASS::lda(stats::model.matrix(~ ., d$X)[, -1], d$y))
+  )
+}))
+print(res_chain)
+utils::write.csv(res_chain, file.path(out_dir, "temps_chaine_complete.csv"),
+                 row.names = FALSE)
+
+cat("\nResults saved in", out_dir, "\n")

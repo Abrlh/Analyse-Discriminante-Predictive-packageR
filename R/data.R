@@ -50,7 +50,8 @@
 #'
 #' @source Gorman K. B., Williams T. D., Fraser W. R. (2014), Ecological
 #'   sexual dimorphism and environmental variability within a community of
-#'   Antarctic penguins (genus *Pygoscelis*), *PLoS ONE*, 9(3), e90081.
+#'   Antarctic penguins (genus *Pygoscelis*), *PLoS ONE*, 9(3), e90081,
+#'   \doi{10.1371/journal.pone.0090081}.
 #'   Data published under the CC0 licence; copied from the `penguins` data
 #'   set of the R package `datasets` (R >= 4.5.0), see also Horst A. M.,
 #'   Hill A. P., Gorman K. B. (2020), *palmerpenguins: Palmer Archipelago

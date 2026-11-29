@@ -107,8 +107,9 @@ hd$shrinkage
 
 }
 \references{
-Rakotomalala R., \emph{Analyse discriminante linéaire prédictive}, course
-notes, Université Lumière Lyon 2.
+Rakotomalala R. (2020), \emph{Pratique de l'Analyse Discriminante Linéaire},
+version 1.0, Université Lumière Lyon 2,
+\url{https://eric.univ-lyon2.fr/ricco/cours/cours/Pratique_Analyse_Discriminante_Lineaire.pdf}.
 
 Rao C. R. (1951), An asymptotic expansion of the distribution of Wilks'
 criterion, \emph{Bulletin of the International Statistical Institute}, 33,
@@ -116,7 +117,8 @@ criterion, \emph{Bulletin of the International Statistical Institute}, 33,
 
 Schäfer J., Strimmer K. (2005), A shrinkage approach to large-scale
 covariance matrix estimation and implications for functional genomics,
-\emph{Statistical Applications in Genetics and Molecular Biology}, 4(1).
+\emph{Statistical Applications in Genetics and Molecular Biology}, 4(1),
+article 32, \doi{10.2202/1544-6115.1175}.
 
 SAS Institute, \emph{The STEPDISC Procedure}, SAS/STAT User's Guide.
 }

@@ -1,5 +1,3 @@
-source("selection.R")
-
 #' @title Dummy coding of categorical variables
 #'
 #' @description
@@ -23,6 +21,7 @@ source("selection.R")
 #' enc$output_names
 #' enc$summary()
 #'
+#' @importFrom stats var
 #' @export
 CategoricalEncoder <- R6Class(
   "CategoricalEncoder",
@@ -267,9 +266,3 @@ CategoricalEncoder <- R6Class(
     }
   )
 )
-
-data(GermanCredit, package = "klaR")
-X <- GermanCredit[, -21]
-
-e <- CategoricalEncoder$new()
-e$fit(X)

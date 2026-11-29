@@ -1094,7 +1094,8 @@ server <- function(input, output, session) {
                            slentry = input$alpha_in, slstay = input$alpha_out,
                            max_iter = input$max_iter,
                            max_var = if (isTRUE(input$max_var > 0)) input$max_var else NULL,
-                           anova_prefilter = isTRUE(input$anova_prefilter),
+                           anova_prefilter = isTRUE(input$anova_prefilter) &&
+                             input$selection %in% c("forward", "backward", "stepwise"),
                            shrinkage = if (isTRUE(input$shrink_auto)) NULL else input$shrinkage)
     res <- withProgress(message = "Entraînement du modèle en cours...", value = 0.5, {
       safe_run(m$fit(X_train, y_train), "Erreur lors de l'entraînement du modèle :")

@@ -1,15 +1,15 @@
 library(shiny)
 library(bslib)
 
-# Chargement du package (sauf s'il est déjà chargé par devtools::load_all())
+# Loads the package (unless it is already loaded by devtools::load_all())
 if (!"ldapred" %in% loadedNamespaces()) library(ldapred)
 
-# Thème de l'application : les couleurs de la maquette
+# Theme of the application: the colours of the mock-up
 app_theme <- bs_theme(
   version = 5,
-  primary = "#4f46e5",    # indigo : couleur principale
-  success = "#0f766e",    # sarcelle
-  warning = "#b45309",    # ambre
+  primary = "#4f46e5",    # indigo: main colour
+  success = "#0f766e",    # teal
+  warning = "#b45309",    # amber
   info    = "#6d28d9",    # violet
   base_font = font_collection("Inter", "Segoe UI", "system-ui", "sans-serif"),
   code_font = font_collection("JetBrains Mono", "Consolas", "monospace"),
@@ -17,7 +17,7 @@ app_theme <- bs_theme(
   "card-border-radius" = "1rem"
 )
 
-# Palettes proposées dans le menu « Thème » (couleur principale)
+# Palettes offered in the « Thème » menu (main colour)
 palettes <- c(
   "Indigo"       = "#4f46e5",
   "Sarcelle"     = "#0f766e",
@@ -26,7 +26,7 @@ palettes <- c(
   "Orange brûlé" = "#c2410c"
 )
 
-# Style sur mesure, pour se rapprocher de la maquette
+# Custom style, to match the mock-up
 app_theme <- bs_add_rules(app_theme, "
   /* Cadres dont le contenu (menus déroulants) peut dépasser sans être coupé */
   .card.overflow-visible, .card.overflow-visible > .card-body {
@@ -160,16 +160,16 @@ app_theme <- bs_add_rules(app_theme, "
 ")
 
 # ---------------------------------------------------------------------------
-# Fonctions utilitaires
+# Helper functions
 # ---------------------------------------------------------------------------
 
-# Traduction française des tableaux DT
+# French translation of the DT tables
 dt_french <- list(url = "//cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json")
 
-# Téléchargement d'un fichier distant (URL) dans un fichier temporaire.
-# Renvoie le chemin local, ou NULL (avec une notification) en cas d'échec.
+# Downloads a remote file (URL) into a temporary file.
+# Returns the local path, or NULL (with a notification) on failure.
 download_data <- function(url) {
-  clean <- sub("[?#].*$", "", url)          # sans paramètres (?...) ni ancre (#...)
+  clean <- sub("[?#].*$", "", url)          # without parameters (?...) or anchor (#...)
   ext <- tools::file_ext(clean)
   path <- tempfile(fileext = if (nzchar(ext)) paste0(".", ext) else ".txt")
   ok <- tryCatch({
@@ -183,8 +183,8 @@ download_data <- function(url) {
   if (ok) path else NULL
 }
 
-# Lecture d'un fichier de données (texte ou xlsx).
-# Renvoie un data.frame, ou NULL (avec une notification) en cas d'échec.
+# Reads a data file (text or xlsx).
+# Returns a data.frame, or NULL (with a notification) on failure.
 read_data <- function(path, name, sep, dec) {
   ext <- tolower(tools::file_ext(name))
   df <- tryCatch({
@@ -201,11 +201,11 @@ read_data <- function(path, name, sep, dec) {
   })
   if (is.null(df)) return(NULL)
 
-  # Détection des colonnes texte qui ressemblent à des nombres avec une
-  # virgule décimale (séparateur décimal probablement mal choisi)
-  # Une colonne est concernée si presque toutes ses valeurs sont des nombres
-  # (avec ou sans virgule : "5,1", "3", "-2,75") ET si au moins une valeur
-  # contient une virgule
+  # Detects the text columns that look like numbers with a decimal
+  # comma (decimal separator probably badly chosen).
+  # A column is concerned if almost all its values are numbers
+  # (with or without a comma: "5,1", "3", "-2,75") AND at least one value
+  # contains a comma
   looks_numeric <- vapply(df, function(col) {
     if (!is.character(col)) return(FALSE)
     values <- trimws(col[!is.na(col)])
@@ -214,7 +214,7 @@ read_data <- function(path, name, sep, dec) {
       any(grepl(",", values, fixed = TRUE))
   }, logical(1))
   if (any(looks_numeric)) {
-    # Conversion automatique : virgule remplacée par un point, puis en nombre
+    # Automatic conversion: comma replaced by a point, then to a number
     df[looks_numeric] <- lapply(df[looks_numeric], function(col) {
       as.numeric(sub(",", ".", col, fixed = TRUE))
     })
@@ -225,14 +225,14 @@ read_data <- function(path, name, sep, dec) {
       type = "warning", duration = NULL)
   }
 
-  # Les colonnes texte deviennent des facteurs (nécessaire pour la cible)
+  # Text columns become factors (needed for the target)
   df[] <- lapply(df, function(col) if (is.character(col)) factor(col) else col)
   df
 }
 
-# Exécute un calcul du package sans jamais faire planter l'appli.
-# Les avertissements deviennent des notifications orange, les erreurs des
-# notifications rouges ; en cas d'erreur, la fonction renvoie NULL.
+# Runs a computation of the package without ever crashing the app.
+# Warnings become orange notifications, errors become red
+# notifications; on error, the function returns NULL.
 safe_run <- function(expr, error_prefix) {
   tryCatch(
     withCallingHandlers(expr, warning = function(w) {
@@ -247,21 +247,21 @@ safe_run <- function(expr, error_prefix) {
   )
 }
 
-# Une couleur par classe, dans l'ordre des classes du modèle
-# (sarcelle, ambre, violet, framboise, bleu, vert... recyclées si besoin)
+# One colour per class, in the order of the classes of the model
+# (teal, amber, violet, raspberry, blue, green... recycled if needed)
 class_colors <- function(classes) {
   pal <- c("#0f766e", "#b45309", "#6d28d9", "#be123c", "#0369a1", "#4d7c0f")
   stats::setNames(rep(pal, length.out = length(classes)), classes)
 }
 
-# Une couleur par modalité d'une variable catégorielle illustrative
+# One colour per level of a categorical illustrative variable
 level_colors <- function(levels) {
   pal <- c("#4f46e5", "#0ea5e9", "#f59e0b", "#10b981", "#ec4899", "#64748b")
   stats::setNames(rep(pal, length.out = length(levels)), levels)
 }
 
-# Une ligne de graphique en barre horizontale :
-# étiquette à gauche, barre au milieu (share entre 0 et 1), texte à droite
+# One row of a horizontal bar chart:
+# label on the left, bar in the middle (share between 0 and 1), text on the right
 bar_row <- function(label, share, color, text) {
   div(class = "d-flex align-items-center gap-3 mb-2",
     span(class = "fw-semibold text-truncate", style = "width: 110px;", label),
@@ -275,21 +275,21 @@ bar_row <- function(label, share, color, text) {
   )
 }
 
-# Libellé suivi d'une icône (i) qui affiche une explication au survol
+# Label followed by an (i) icon that shows an explanation on hover
 label_info <- function(label, info) {
   tagList(label, " ",
           tooltip(bsicons::bs_icon("info-circle", class = "text-body-secondary"),
                   info))
 }
 
-# Libellés français des paramètres (récapitulatif)
+# French labels of the parameters (recap)
 method_labels <- c(classic = "Classique", highdim = "Grande dimension")
 selection_labels <- c(none = "Aucune", forward = "Ascendante (forward)",
                       backward = "Descendante (backward)",
                       anova = "Filtre ANOVA (grande dimension)",
                       stepwise = "Pas à pas (stepwise)")
 
-# Carte d'aide affichée à la place d'un contenu vide
+# Help card shown instead of an empty content
 empty_state <- function(icon, title, text, button = NULL) {
   card(card_body(
     class = "text-center py-5",
@@ -300,7 +300,7 @@ empty_state <- function(icon, title, text, button = NULL) {
   ))
 }
 
-# Carte d'une étape de l'onglet Aide, avec un bouton vers l'onglet concerné
+# Card of a step of the Aide tab, with a button to the related tab
 step_card <- function(n, icon, color, title, text, button_id, button_label) {
   card(
     class = "step-card h-100", fill = FALSE,
@@ -320,7 +320,7 @@ step_card <- function(n, icon, color, title, text, button_id, button_label) {
   )
 }
 
-# Liste de valeurs affichées en puces (au-delà de max_n : « +N »)
+# List of values shown as pills (beyond max_n: « +N »)
 pills <- function(x, cls = "bg-primary-subtle text-primary-emphasis",
                   max_n = 8, center = FALSE) {
   shown <- utils::head(x, max_n)
@@ -335,7 +335,7 @@ pills <- function(x, cls = "bg-primary-subtle text-primary-emphasis",
       })
 }
 
-# Une ligne du récapitulatif : icône, intitulé, valeur
+# One row of the recap: icon, label, value
 recap_row <- function(icon, label, value) {
   div(class = "d-flex gap-3 py-2 border-bottom",
       div(class = "text-primary flex-shrink-0 pt-1",
@@ -345,7 +345,7 @@ recap_row <- function(icon, label, value) {
           div(class = "fw-semibold", value)))
 }
 
-# Bandeau : les réglages ont changé depuis le dernier entraînement
+# Banner: the settings have changed since the last fit
 stale_alert <- function(button_id) {
   div(class = "alert alert-warning d-flex flex-wrap align-items-center gap-3",
       bsicons::bs_icon("exclamation-triangle", size = "1.3rem"),
@@ -357,25 +357,25 @@ stale_alert <- function(button_id) {
                    class = "btn-warning btn-sm"))
 }
 
-# Matrice de confusion affichée en carte de chaleur (tableau HTML)
+# Confusion matrix shown as a heat map (HTML table)
 heatmap_table <- function(cm) {
   cls <- colnames(cm)
   row_tot <- rowSums(cm)
 
-  # En-tête : les classes prédites
+  # Header: the predicted classes
   header <- tags$tr(
     tags$th(""),
     lapply(cls, function(k) tags$th(class = "text-center small text-body-secondary", k))
   )
 
-  # Une ligne par classe observée, une case colorée par classe prédite
+  # One row per observed class, one coloured cell per predicted class
   body <- lapply(rownames(cm), function(r) {
     tags$tr(
       tags$th(class = "small text-body-secondary", r),
       lapply(cls, function(k) {
         v <- cm[r, k]
         share <- if (row_tot[r] > 0) v / row_tot[r] else 0
-        # Couleur principale du thème (indigo #4f46e5), plus ou moins opaque
+        # Main colour of the theme (indigo #4f46e5), more or less opaque
         bg <- if (v == 0) "var(--bs-tertiary-bg)"
               else sprintf("rgba(var(--bs-primary-rgb), %.2f)", 0.15 + 0.85 * share)
         fg <- if (share > 0.5) "#ffffff" else "var(--bs-body-color)"
@@ -391,7 +391,7 @@ heatmap_table <- function(cm) {
 }
 
 # ---------------------------------------------------------------------------
-# Interface
+# User interface
 # ---------------------------------------------------------------------------
 
 ui <- page_navbar(
@@ -404,7 +404,7 @@ ui <- page_navbar(
   window_title = "ldapred - Analyse discriminante prédictive",
   theme = app_theme,
   fillable = FALSE,
-  # Traduit le texte de fin de chargement de fileInput (« Upload complete »)
+  # Translates the end-of-upload text of fileInput (« Upload complete »)
   header = tags$head(tags$script(HTML("
     document.addEventListener('DOMContentLoaded', function () {
       new MutationObserver(function () {
@@ -418,10 +418,10 @@ ui <- page_navbar(
     });
   "))),
 
-  # Espaceur à gauche : avec celui de droite, il place les onglets au milieu
+  # Left spacer: with the right one, it centres the tabs
   nav_spacer(),
 
-  # ---- Onglet 1 : Données --------------------------------------------------
+  # ---- Tab 1: Données (data) ----------------------------------------------
   nav_panel(
     title = "Données", value = "Données", icon = bsicons::bs_icon("database"),
     layout_sidebar(
@@ -449,33 +449,33 @@ ui <- page_navbar(
                      selected = ".", inline = TRUE)
       ),
       card(
-        # Au moins la hauteur du panneau de gauche, et elle grandit avec le
-        # tableau : pas de barre de défilement interne
+        # At least the height of the left panel, and it grows with the
+        # table: no inner scroll bar
         fill = FALSE, style = "min-height: 100%;",
         card_header(class = "d-flex align-items-center gap-2",
                     bsicons::bs_icon("table"), "Aperçu des données"),
         card_body(
           fillable = FALSE, class = "overflow-visible",
-          # Avant chargement : message centré, à la place d'un tableau vide
+          # Before loading: centred message, instead of an empty table
           conditionalPanel(
             "!output.has_data",
             div(class = "d-flex flex-column justify-content-center align-items-center text-center text-body-secondary",
-                style = "min-height: 340px;",   # moins haut qu'avant : pas de défilement
+                style = "min-height: 340px;",   # smaller than before: no scrolling
                 div(class = "mb-3 text-primary", bsicons::bs_icon("cloud-upload", size = "5rem")),
                 h3(class = "fw-bold text-body", "Aucune donnée chargée"),
                 p(class = "fs-5 mx-auto mb-0", style = "max-width: 560px;",
                   "Choisissez un fichier dans le panneau de gauche, ou cliquez",
                   "sur « Manchots de Palmer » pour essayer avec un jeu d'exemple."))
           ),
-          # Après chargement : pastilles et aperçu du tableau
+          # After loading: pills and preview of the table
           conditionalPanel(
             "output.has_data",
             uiOutput("data_badges"),
             DT::DTOutput("data_preview")
           )
         ),
-        # Bouton vers l'étape suivante, dans le pied de carte (sous le tableau)
-        # Pied de carte affiché seulement avec des données (sinon hauteur vide)
+        # Button to the next step, in the card footer (under the table)
+        # Card footer shown only with data (otherwise empty height)
         conditionalPanel(
           "output.has_data",
           card_footer(
@@ -490,11 +490,11 @@ ui <- page_navbar(
     )
   ),
 
-  # ---- Onglet 2 : Variables ------------------------------------------------
+  # ---- Tab 2: Variables ---------------------------------------------------
   nav_panel(
     title = "Variables", value = "Variables", icon = bsicons::bs_icon("sliders"),
 
-    # Sans données : uniquement le message, ni cadres ni récapitulatif
+    # Without data: only the message, no cards and no recap
     conditionalPanel(
       "!output.has_data",
       empty_state("database", "Aucune donnée chargée",
@@ -503,13 +503,13 @@ ui <- page_navbar(
                      icon = icon("arrow-left"), class = "btn-primary"))
     ),
 
-    # Avec données : les deux cadres et le récapitulatif
+    # With data: the two cards and the recap
     conditionalPanel(
       "output.has_data",
       layout_columns(
         col_widths = breakpoints(md = c(12, 12, 12), lg = c(4, 4, 4)),
 
-        # ---- Cadre 1 : les variables ----------------------------------------
+        # ---- Card 1: the variables -------------------------------------------
         card(
           fill = FALSE, class = "overflow-visible h-100",
           card_header(class = "d-flex align-items-center gap-2",
@@ -538,7 +538,7 @@ ui <- page_navbar(
           )
         ),
 
-        # ---- Cadre 2 : les paramètres du modèle ------------------------------
+        # ---- Card 2: the parameters of the model ------------------------------
         card(
           fill = FALSE, class = "overflow-visible h-100",
           card_header(class = "d-flex align-items-center gap-2",
@@ -553,7 +553,7 @@ ui <- page_navbar(
                                     "Grande dimension" = "highdim"),
                         width = "100%"),
 
-            # Shrinkage : seulement pour la LDA grande dimension
+            # Shrinkage: only for the high-dimensional LDA
             conditionalPanel(
               "input.method == 'highdim'",
               checkboxInput("shrink_auto",
@@ -575,7 +575,7 @@ ui <- page_navbar(
                                     "Filtre ANOVA (grande dimension)" = "anova"),
                         width = "100%"),
 
-            # Seuil d'entrée : sélections forward, stepwise et filtre ANOVA
+            # Significance level to enter: forward, stepwise and ANOVA filter
             conditionalPanel(
               "input.selection == 'forward' || input.selection == 'stepwise' || input.selection == 'anova'",
               sliderInput("alpha_in", label_info("Seuil d'entrée",
@@ -583,7 +583,7 @@ ui <- page_navbar(
                           min = 0.01, max = 1, value = 0.15, step = 0.01,
                           width = "100%")
             ),
-            # Seuil de maintien : sélections backward et stepwise
+            # Significance level to stay: backward and stepwise
             conditionalPanel(
               "input.selection == 'backward' || input.selection == 'stepwise'",
               sliderInput("alpha_out", label_info("Seuil de maintien",
@@ -591,7 +591,7 @@ ui <- page_navbar(
                           min = 0.01, max = 1, value = 0.15, step = 0.01,
                           width = "100%")
             ),
-            # Nombre maximal d'itérations : forward, backward et stepwise
+            # Maximum number of iterations: forward, backward and stepwise
             conditionalPanel(
               "input.selection == 'forward' || input.selection == 'backward' || input.selection == 'stepwise'",
               numericInput("max_iter", label_info("Nombre maximal d'itérations",
@@ -602,7 +602,7 @@ ui <- page_navbar(
                   "Avant la sélection, un filtre ANOVA garde les variables qui séparent le mieux les classes, chacune prise seule. Utile quand il y a beaucoup de variables."),
                 value = FALSE)
             ),
-            # Nombre maximal de variables : filtre ANOVA (seul ou en pré-filtre)
+            # Maximum number of variables: ANOVA filter (alone or as a pre-filter)
             conditionalPanel(
               "input.selection == 'anova' || ((input.selection == 'forward' || input.selection == 'backward' || input.selection == 'stepwise') && input.anova_prefilter)",
               numericInput("max_var", label_info("Nombre maximal de variables (ANOVA)",
@@ -629,7 +629,7 @@ ui <- page_navbar(
           )
         ),
 
-        # ---- Cadre 3 : le récapitulatif --------------------------------------
+        # ---- Card 3: the recap -----------------------------------------------
         card(
           fill = FALSE, class = "h-100 border-primary",
           card_header(class = "d-flex align-items-center gap-2 text-primary",
@@ -645,7 +645,7 @@ ui <- page_navbar(
     )
   ),
 
-  # ---- Onglet 3 : Résultats ------------------------------------------------
+  # ---- Tab 3: Résultats (results) -----------------------------------------
   nav_panel(
     title = "Résultats", value = "Résultats", icon = bsicons::bs_icon("bar-chart"),
 
@@ -660,7 +660,7 @@ ui <- page_navbar(
     conditionalPanel(
       "output.has_analysis",
 
-    # Les 4 indicateurs clés
+    # The 4 key indicators
     layout_columns(
       fill = FALSE,
       col_widths = breakpoints(md = c(6, 6, 6, 6), lg = c(3, 3, 3, 3)),
@@ -691,7 +691,7 @@ ui <- page_navbar(
       )
     ),
 
-    # Matrice de confusion (carte de chaleur) et description du modèle
+    # Confusion matrix (heat map) and description of the model
     layout_columns(
       col_widths = c(7, 5),
       card(
@@ -711,7 +711,7 @@ ui <- page_navbar(
       )
     ),
 
-    # Évaluation sur l'échantillon test
+    # Evaluation on the test sample
     card(
       card_header(class = "d-flex align-items-center gap-2",
                   bsicons::bs_icon("clipboard-check"),
@@ -719,7 +719,7 @@ ui <- page_navbar(
       card_body(uiOutput("test_ui"))
     ),
 
-    # Évaluation globale et pertinence des variables
+    # Global evaluation and relevance of the variables
     layout_columns(
       col_widths = breakpoints(sm = 12, lg = c(5, 7)),
       card(
@@ -734,14 +734,14 @@ ui <- page_navbar(
       )
     ),
 
-    # Étapes de la sélection de variables
+    # Steps of the variable selection
     card(
       card_header(class = "d-flex align-items-center gap-2",
                   bsicons::bs_icon("list-ol"), "Étapes de la sélection"),
       card_body(uiOutput("selection_steps"))
     ),
 
-    # Coefficients et variables illustratives
+    # Coefficients and illustrative variables
     layout_columns(
       col_widths = c(6, 6),
       card(
@@ -759,7 +759,7 @@ ui <- page_navbar(
     )
   ),
 
-  # ---- Onglet 4 : Prédiction -----------------------------------------------
+  # ---- Tab 4: Prédiction (prediction) -------------------------------------
   nav_panel(
     title = "Prédiction", value = "Prédiction", icon = bsicons::bs_icon("crosshair"),
 
@@ -773,7 +773,7 @@ ui <- page_navbar(
     ),
     conditionalPanel(
       "output.has_analysis",
-    # Deux cadres côte à côte : le formulaire et la prédiction de l'individu
+    # Two cards side by side: the form and the prediction of the observation
     layout_columns(
       col_widths = breakpoints(md = c(12, 12), lg = c(7, 5)),
       card(
@@ -807,9 +807,9 @@ ui <- page_navbar(
         actionButton("example_new", "Ou l'exemple : 12 nouveaux manchots",
                      icon = icon("snowflake"),
                      class = "btn-outline-primary btn-sm mb-3"),
-        # Avant le chargement : explication et colonnes attendues
+        # Before loading: explanation and expected columns
         conditionalPanel("!output.has_pred_file", uiOutput("pred_file_hint")),
-        # Après : bouton de téléchargement et tableau des prédictions
+        # After: download button and table of the predictions
         conditionalPanel(
           "output.has_pred_file",
           div(class = "d-flex justify-content-end mb-3",
@@ -822,7 +822,7 @@ ui <- page_navbar(
     )
   ),
 
-  # ---- Onglet 5 : Aide -----------------------------------------------------
+  # ---- Tab 5: Aide (help) -------------------------------------------------
   nav_panel(
     title = "Aide", value = "Aide", icon = bsicons::bs_icon("question-circle"),
 
@@ -861,7 +861,19 @@ ui <- page_navbar(
         ),
         accordion_panel(
           "Comment les variables qualitatives sont-elles traitées ?",
-          "Chaque variable qualitative est codée en indicatrices 0/1, une par modalité sauf la première, qui sert de référence. Le même codage est réappliqué aux nouveaux individus."
+          "Chaque variable qualitative est codée en indicatrices 0/1, une par modalité, sauf la plus fréquente, qui sert de référence. Les modalités rares (moins de 1 % des individus) sont regroupées dans une modalité « other ». Le même codage est réappliqué aux nouveaux individus : une modalité jamais vue à l'apprentissage est traitée comme « other » (ou comme la référence), avec un avertissement. Avec une sélection de variables, une variable qualitative est gardée en entier dès qu'une de ses indicatrices est retenue."
+        ),
+        accordion_panel(
+          "Quelle méthode de sélection choisir ?",
+          "Stepwise est la méthode de référence : elle ajoute et retire des variables à chaque étape. Forward ne fait qu'ajouter et convient aussi aux données avec beaucoup de variables. Backward part de toutes les variables et demande plus d'individus que de variables. Le filtre ANOVA teste chaque variable séparément : il est très rapide et sert en grande dimension, seul ou comme pré-filtre avant une autre méthode."
+        ),
+        accordion_panel(
+          "Quand utiliser la LDA grande dimension ?",
+          "Quand il y a beaucoup de variables par rapport au nombre d'individus, ou des variables très corrélées : la LDA classique devient alors instable ou impossible. La version grande dimension rapproche la matrice de covariance de sa diagonale (shrinkage), avec une intensité estimée automatiquement ou fixée par vous."
+        ),
+        accordion_panel(
+          "Comment lire le test global et la pertinence des variables ?",
+          "Le lambda de Wilks varie entre 0 et 1 : plus il est proche de 0, mieux les classes sont séparées. Le F de Rao et sa p-value testent l'égalité des moyennes des classes. Pour chaque variable, le lambda partiel mesure ce qu'elle apporte en plus des autres : une petite p-value signifie qu'elle est utile au modèle."
         ),
         accordion_panel(
           "Que deviennent les valeurs manquantes ?",
@@ -875,11 +887,11 @@ ui <- page_navbar(
     )
   ),
 
-  # ---- À droite de la barre : palette de couleurs, mode clair / sombre ------
+  # ---- Right of the navbar: colour palette, light / dark mode -------------
   nav_spacer(),
   do.call(nav_menu, c(
     list(title = "Thème", icon = bsicons::bs_icon("palette"), align = "right"),
-    # Une entrée par palette : pastille de couleur + nom
+    # One entry per palette: colour dot + name
     lapply(seq_along(palettes), function(i) {
       nav_item(actionLink(
         paste0("palette_", i),
@@ -893,16 +905,16 @@ ui <- page_navbar(
 )
 
 # ---------------------------------------------------------------------------
-# Serveur
+# Server
 # ---------------------------------------------------------------------------
 server <- function(input, output, session) {
 
-  # Source des données : "none" au départ, puis "file", "url" ou "penguins"
+  # Data source: "none" at start, then "file", "url" or "penguins"
   source_type <- reactiveVal("none")
   observeEvent(input$file, source_type("file"))
   observeEvent(input$example_penguins, source_type("penguins"))
 
-  # Chargement par URL : on vérifie l'adresse, puis on la mémorise
+  # Loading from a URL: the address is checked, then stored
   url_value <- reactiveVal(NULL)
   observeEvent(input$load_url, {
     u <- trimws(input$url)
@@ -915,15 +927,15 @@ server <- function(input, output, session) {
     source_type("url")
   })
 
-  # Fichier téléchargé une seule fois par adresse (pas à chaque changement
-  # de séparateur)
+  # File downloaded only once per address (not at each change
+  # of separator)
   url_path <- reactive({
     req(url_value())
     withProgress(message = "Téléchargement du fichier...", value = 0.5,
                  download_data(url_value()))
   })
 
-  # Données d'apprentissage : selon la dernière source choisie
+  # Training data: according to the last chosen source
   data <- reactive({
     switch(source_type(),
       file = {
@@ -940,10 +952,10 @@ server <- function(input, output, session) {
         df
       },
       penguins = ldapred::palmer_penguins,
-      req(FALSE)   # "none" : rien n'est encore chargé
+      req(FALSE)   # "none": nothing is loaded yet
     )
   })
-  # Pastilles : lignes, colonnes, numériques, catégorielles
+  # Pills: rows, columns, numeric, categorical
   output$data_badges <- renderUI({
     df <- data()
     n_num <- sum(vapply(df, is.numeric, logical(1)))
@@ -966,20 +978,20 @@ server <- function(input, output, session) {
     
   })
 
-  # Aperçu interactif du tableau
+  # Interactive preview of the table
   output$data_preview <- DT::renderDT({
     DT::datatable(data(), options = list(pageLength = 10, scrollX = TRUE,
                                          language = dt_french))
   })
 
-  # Menu de la cible : uniquement les colonnes catégorielles (facteurs)
+  # Menu of the target: only the categorical columns (factors)
   output$target_ui <- renderUI({
     df <- data()
     cat_cols <- names(df)[vapply(df, is.factor, logical(1))]
     selectInput("target", NULL, choices = cat_cols, width = "100%")
   })
 
-  # Menu des explicatives : toutes les colonnes sauf la cible
+  # Menu of the explanatory variables: all the columns except the target
   output$explanatory_ui <- renderUI({
     req(input$target)
     others <- setdiff(names(data()), input$target)
@@ -987,7 +999,7 @@ server <- function(input, output, session) {
                 choices = others, selected = others, multiple = TRUE)
   })
 
-  # Menu des illustratives : toutes les colonnes sauf la cible (facultatif)
+  # Menu of the illustrative variables: all the columns except the target (optional)
   output$illustrative_ui <- renderUI({
     req(input$target)
     others <- setdiff(names(data()), input$target)
@@ -995,13 +1007,13 @@ server <- function(input, output, session) {
                 choices = others, multiple = TRUE)
   })
 
-  # Récapitulatif des choix, avec contrôle de cohérence
+  # Recap of the choices, with a consistency check
   output$recap_ui <- renderUI({
     req(input$target)
     expl <- input$explanatory
     illus <- input$illustrative
 
-    # Problèmes qui empêchent l'entraînement
+    # Problems that prevent the fit
     problems <- c(
       if (length(expl) == 0) "Choisissez au moins une variable explicative.",
       if (length(intersect(expl, illus)) > 0)
@@ -1045,7 +1057,7 @@ server <- function(input, output, session) {
         if (isTRUE(input$use_test))
           sprintf("%s %% · graine %s", input$test_prop, input$seed) else "non"),
 
-      # État final : prêt, ou liste des problèmes
+      # Final state: ready, or list of the problems
       if (length(problems) > 0) {
         div(class = "alert alert-danger small mt-3 mb-0",
             lapply(problems, function(p) div(bsicons::bs_icon("x-circle"), " ", p)))
@@ -1057,8 +1069,8 @@ server <- function(input, output, session) {
     )
   })
 
-  # Entraînement au clic ; renvoie le modèle et tout ce qu'il faut pour les
-  # onglets Résultats et Prédiction (figé au moment du clic)
+  # Fit on click; returns the model and everything needed by the
+  # Résultats and Prédiction tabs (frozen at the time of the click)
   analysis <- eventReactive(input$run, {
     req(input$target, input$explanatory)
     if (length(intersect(input$explanatory, input$illustrative)) > 0) {
@@ -1077,7 +1089,7 @@ server <- function(input, output, session) {
     X <- df[input$explanatory]
     y <- df[[input$target]]
 
-    # Échantillon test stratifié, tiré par le package (train_test_split)
+    # Stratified test sample, drawn by the package (train_test_split)
     test_idx <- integer(0)
     if (isTRUE(input$use_test)) {
       sp <- safe_run(train_test_split(X, y, test_size = input$test_prop / 100,
@@ -1102,15 +1114,15 @@ server <- function(input, output, session) {
     })
     req(res)
 
-    # Évaluation sur l'échantillon test, si demandé (calculée par le package)
+    # Evaluation on the test sample, if requested (computed by the package)
     test_eval <- NULL
     if (length(test_idx) > 0) {
       test_eval <- safe_run(m$evaluate(X[test_idx, , drop = FALSE], y[test_idx]),
                             "Erreur lors de l'évaluation sur l'échantillon test :")
     }
 
-    # Prédictions sur les données d'apprentissage (pour les illustratives ;
-    # les avertissements sur les NA ont déjà été affichés pendant le fit)
+    # Predictions on the training data (for the illustrative variables;
+    # the warnings about NA have already been shown during the fit)
     pred_train <- suppressWarnings(m$predict(X_train))
 
     showNotification("Modèle entraîné.", type = "message")
@@ -1120,35 +1132,35 @@ server <- function(input, output, session) {
          test = test_eval, settings = current_settings())
   })
 
-  # Après un entraînement réussi, on bascule sur l'onglet Résultats
+  # After a successful fit, switch to the Résultats tab
   has_run <- reactiveVal(FALSE)
   observeEvent(analysis(), {
     has_run(TRUE)
     nav_select("tabs", selected = "Résultats", session = session)
   })
 
-  # ---- États de l'appli, utilisés par les conditionalPanel de l'interface --
-  # Des données sont-elles chargées ?
+  # ---- States of the app, used by the conditionalPanel of the UI ---------
+  # Is some data loaded?
   output$has_data <- reactive({
     isTRUE(tryCatch(nrow(data()) > 0, error = function(e) FALSE))
   })
   outputOptions(output, "has_data", suspendWhenHidden = FALSE)
 
-  # Un entraînement a-t-il déjà réussi ?
+  # Has a fit already succeeded?
   output$has_analysis <- reactive(has_run())
   outputOptions(output, "has_analysis", suspendWhenHidden = FALSE)
 
-  # Boutons qui mènent vers l'onglet utile
+  # Buttons that lead to the relevant tab
   observeEvent(input$go_data, nav_select("tabs", "Données", session = session))
   observeEvent(input$next_vars, nav_select("tabs", "Variables", session = session))
 
-  # Boutons des cartes d'étapes de l'onglet Aide
+  # Buttons of the step cards of the Aide tab
   observeEvent(input$help_go_data, nav_select("tabs", "Données", session = session))
   observeEvent(input$help_go_vars, nav_select("tabs", "Variables", session = session))
   observeEvent(input$help_go_res, nav_select("tabs", "Résultats", session = session))
   observeEvent(input$help_go_pred, nav_select("tabs", "Prédiction", session = session))
 
-  # Menu « Thème » : changement de la couleur principale de toute l'appli
+  # « Thème » menu: change of the main colour of the whole app
   lapply(seq_along(palettes), function(i) {
     observeEvent(input[[paste0("palette_", i)]], {
       session$setCurrentTheme(bs_theme_update(app_theme, primary = palettes[[i]]))
@@ -1159,8 +1171,8 @@ server <- function(input, output, session) {
   observeEvent(input$go_vars_stale_res, nav_select("tabs", "Variables", session = session))
   observeEvent(input$go_vars_stale_pred, nav_select("tabs", "Variables", session = session))
 
-  # ---- Résultats périmés -----------------------------------------------------
-  # Réglages actuels (données + variables + paramètres)
+  # ---- Outdated results -----------------------------------------------------
+  # Current settings (data + variables + parameters)
   current_settings <- reactive({
     list(
       source = source_type(),
@@ -1179,7 +1191,7 @@ server <- function(input, output, session) {
     )
   })
 
-  # Les réglages ont-ils changé depuis le dernier entraînement réussi ?
+  # Have the settings changed since the last successful fit?
   stale <- reactive({
     if (!has_run()) return(FALSE)
     a <- tryCatch(analysis(), error = function(e) NULL)
@@ -1189,13 +1201,13 @@ server <- function(input, output, session) {
   output$stale_res <- renderUI(if (stale()) stale_alert("go_vars_stale_res"))
   output$stale_pred <- renderUI(if (stale()) stale_alert("go_vars_stale_pred"))
 
-  # Description du modèle, mise en forme (toutes les informations viennent
-  # du modèle entraîné et des réglages mémorisés au moment de l'entraînement)
+  # Description of the model, formatted (all the information comes from
+  # the fitted model and from the settings stored at the time of the fit)
   output$model_desc_ui <- renderUI({
     a <- analysis()
     m <- a$model
     st <- a$settings
-    counts <- rowSums(m$confusion)          # effectifs d'apprentissage par classe
+    counts <- rowSums(m$confusion)          # training class sizes
     cols <- class_colors(m$classes)
     n_used <- sum(counts)
     n_removed <- nrow(a$train) - n_used
@@ -1248,7 +1260,7 @@ server <- function(input, output, session) {
         if (isTRUE(st$use_test))
           sprintf("%s %% · graine %s", st$test_prop, st$seed) else "non"),
 
-      # Sortie brute de print(), repliable
+      # Raw output of print(), collapsible
       tags$details(class = "mt-3",
         tags$summary(class = "small text-body-secondary",
                      "Afficher la sortie R de print(model)"),
@@ -1256,14 +1268,14 @@ server <- function(input, output, session) {
     )
   })
 
-  # Sortie brute du modèle (dans la section repliable)
+  # Raw output of the model (in the collapsible section)
   output$model_print <- renderPrint({
     print(analysis()$model)
   })
-  # Calculée même quand la section repliable est fermée
+  # Computed even when the collapsible section is closed
   outputOptions(output, "model_print", suspendWhenHidden = FALSE)
 
-  # ---- Indicateurs clés (tous lus dans le package) --------------------------
+  # ---- Key indicators (all read from the package) --------------------------
   output$vb_accuracy <- renderText({
     sprintf("%.1f %%", 100 * analysis()$model$accuracy)
   })
@@ -1283,7 +1295,7 @@ server <- function(input, output, session) {
   })
 
   output$vb_vars <- renderText({
-    length(analysis()$model$selected_vars)   # colonnes utilisées par le modèle
+    length(analysis()$model$selected_vars)   # columns used by the model
   })
   output$vb_vars_sub <- renderText({
     a <- analysis()
@@ -1301,12 +1313,12 @@ server <- function(input, output, session) {
     paste(analysis()$model$classes, collapse = " · ")
   })
 
-  # ---- Matrice de confusion en carte de chaleur -----------------------------
+  # ---- Confusion matrix as a heat map ---------------------------------------
   output$confusion_ui <- renderUI({
     heatmap_table(analysis()$model$confusion)
   })
 
-  # Évaluation sur l'échantillon test : comparaison avec l'apprentissage
+  # Evaluation on the test sample: comparison with the training data
   output$test_ui <- renderUI({
     a <- analysis()
     if (is.null(a$test)) {
@@ -1323,7 +1335,7 @@ server <- function(input, output, session) {
           title = "Taux sur l'échantillon test",
           value = sprintf("%.1f %%", 100 * a$test$accuracy),
           showcase = bsicons::bs_icon("clipboard-check"),
-          theme = "primary",   # suit la palette choisie
+          theme = "primary",   # follows the chosen palette
           p(sprintf("%d individus que le modèle n'a pas vus", sum(a$test$confusion)))
         ),
         value_box(
@@ -1343,10 +1355,10 @@ server <- function(input, output, session) {
     sprintf("%d individus sur %d bien classés.", sum(diag(cm)), sum(cm))
   })
 
-  # p-values lisibles : "< 0,0001" pour les très petites, sinon 4 décimales
+  # Readable p-values: "< 0,0001" for very small ones, otherwise 4 decimals
   fmt_p <- function(p) ifelse(p < 1e-4, "< 0,0001", formatC(p, format = "f", digits = 4))
 
-  # Évaluation globale : lambda de Wilks + F de Rao
+  # Global evaluation: Wilks' lambda + Rao's F
   output$wilks_ui <- renderUI({
     w <- analysis()$model$wilks
     if (is.null(w)) {
@@ -1373,14 +1385,14 @@ server <- function(input, output, session) {
     )
   })
 
-  # Pertinence de chaque variable, en plus de toutes les autres
+  # Relevance of each variable, given all the others
   output$var_tests_ui <- renderUI({
     vt <- analysis()$model$variable_tests
     if (is.null(vt)) {
       return(p(class = "text-body-secondary mb-0",
                "Non disponible : le modèle a plus de variables que n - K (grande dimension), le lambda de Wilks n'est pas défini."))
     }
-    vt <- vt[order(vt$F, decreasing = TRUE), ]   # de la plus utile à la moins utile
+    vt <- vt[order(vt$F, decreasing = TRUE), ]   # from the most useful to the least useful
     tab <- data.frame(
       "Variable"       = vt$variable,
       "Lambda partiel" = formatC(vt$lambda_partial, format = "f", digits = 4),
@@ -1395,14 +1407,14 @@ server <- function(input, output, session) {
     )
   })
 
-  # Historique de la sélection : une ligne par étape
+  # History of the selection: one row per step
   output$selection_steps <- renderUI({
     a <- analysis()
-    # Cas 1 : aucune sélection demandée
+    # Case 1: no selection requested
     if (a$model$selection == "none") {
       return(p(class = "text-body-secondary mb-0", "Aucune sélection de variables demandée : toutes les variables explicatives sont utilisées."))
     }
-    # Cas 2 : sélection faite, mais aucune étape (rien retiré en backward)
+    # Case 2: selection done, but no step (nothing removed by backward)
     h <- a$model$selection_history
     if (is.null(h) || nrow(h) == 0) {
       return(p(class = "text-body-secondary mb-0",
@@ -1421,8 +1433,8 @@ server <- function(input, output, session) {
       "p-value"         = fmt_p(h$p_value),
       check.names = FALSE
     )
-    # Pré-filtre ANOVA suivi d'une backward qui n'a rien retiré : on le dit,
-    # sinon on pourrait croire que la sélection n'a pas été appliquée
+    # ANOVA pre-filter followed by a backward that removed nothing: say so,
+    # otherwise one could think the selection was not applied
     note_backward <- if (a$model$selection == "backward" && !any(h$action == "remove")) {
       p(class = "small mb-2",
         sprintf("Puis la sélection descendante n'a retiré aucune variable : toutes restent significatives au seuil de maintien (%s).",
@@ -1435,7 +1447,7 @@ server <- function(input, output, session) {
     )
   })
 
-  # Coefficients : s'affichent automatiquement dès que la LDA les fournit
+  # Coefficients: shown automatically as soon as the LDA provides them
   output$coefficients <- renderTable({
     coef <- analysis()$model$coefficients
     validate(need(!is.null(coef),
@@ -1443,7 +1455,7 @@ server <- function(input, output, session) {
     coef
   }, rownames = TRUE, digits = 4)
 
-  # Choix de la variable illustrative à étudier
+  # Choice of the illustrative variable to study
   output$illus_ui <- renderUI({
     a <- analysis()
     validate(need(ncol(a$illus) > 0,
@@ -1451,7 +1463,7 @@ server <- function(input, output, session) {
     selectInput("illus_var", "Variable illustrative", choices = names(a$illus))
   })
 
-  # Variables illustratives : barres selon le type de la variable
+  # Illustrative variables: bars according to the type of the variable
   output$illus_plot <- renderUI({
     a <- analysis()
     req(input$illus_var, input$illus_var %in% names(a$illus))
@@ -1460,7 +1472,7 @@ server <- function(input, output, session) {
     cols <- class_colors(classes)
 
     if (is.numeric(col)) {
-      # Numérique : moyenne par classe prédite, barre proportionnelle à la plus grande
+      # Numeric: mean per predicted class, bar proportional to the largest one
       means <- tapply(col, a$pred_train, mean, na.rm = TRUE)
       mx <- max(abs(means), na.rm = TRUE)
       tagList(
@@ -1470,7 +1482,7 @@ server <- function(input, output, session) {
         })
       )
     } else {
-      # Catégorielle : répartition des modalités dans chaque classe prédite
+      # Categorical: distribution of the levels in each predicted class
       tab <- table(a$pred_train, col)
       props <- prop.table(tab, margin = 1)
       lev_cols <- level_colors(colnames(tab))
@@ -1505,7 +1517,7 @@ server <- function(input, output, session) {
     }
   })
 
-  # Formulaire construit à partir des variables explicatives
+  # Form built from the explanatory variables
   output$new_form <- renderUI({
     a <- analysis()
     fields <- lapply(seq_along(a$vars), function(i) {
@@ -1523,25 +1535,25 @@ server <- function(input, output, session) {
     tagList(
       helpText("Les valeurs sont pré-remplies avec la médiane (variables numériques)",
                "ou la première modalité (variables qualitatives)."),
-      # Avec beaucoup de variables, l'import d'un fichier est plus pratique
+      # With many variables, importing a file is more convenient
       if (length(fields) > 12) {
         div(class = "alert alert-info small",
             bsicons::bs_icon("info-circle"),
             sprintf(" Le modèle utilise %d variables. Pour prédire plusieurs individus,", length(fields)),
             " ou si la saisie est trop longue, utilisez plutôt l'import d'un fichier ci-dessous.")
       },
-      # Grille responsive : autant de colonnes que la largeur le permet (220 px min.)
+      # Responsive grid: as many columns as the width allows (220 px min.)
       do.call(layout_column_wrap,
               c(list(width = "220px", fill = FALSE, heights_equal = "row"), fields))
     )
   })
 
 
-  # Prédiction de l'individu saisi, au clic sur le bouton
+  # Prediction of the entered observation, on click on the button
   pred_one <- eventReactive(input$predict_one, {
     a <- analysis()
 
-    # Construction d'un data.frame d'une ligne avec les valeurs saisies
+    # Builds a one-row data.frame with the entered values
     values <- lapply(seq_along(a$vars), function(i) {
       col <- a$train[[a$vars[i]]]
       val <- input[[paste0("new_", i)]]
@@ -1560,9 +1572,9 @@ server <- function(input, output, session) {
     res
   })
 
-  # Prédiction de l'individu : carte de la classe prédite + barres de probabilités
+  # Prediction of the observation: card of the predicted class + probability bars
   output$pred_one_ui <- renderUI({
-    # Avant le premier clic : invitation à prédire (pas de cadre vide)
+    # Before the first click: invitation to predict (no empty card)
     res <- tryCatch(pred_one(), error = function(e) NULL)
     if (is.null(res)) {
       return(div(class = "d-flex flex-column align-items-center justify-content-center text-center text-body-secondary h-100 py-4",
@@ -1577,7 +1589,7 @@ server <- function(input, output, session) {
     cols <- class_colors(classes)
     cl <- res[["Classe prédite"]][1]
 
-    # Une valeur manquante dans le formulaire : pas de prédiction possible
+    # A missing value in the form: no prediction possible
     if (is.na(cl)) {
       return(div(class = "alert alert-warning mb-0",
                  bsicons::bs_icon("exclamation-triangle"),
@@ -1585,7 +1597,7 @@ server <- function(input, output, session) {
     }
 
     probs <- unlist(res[1, classes])
-    # La classe prédite en haut, les probabilités d'appartenance en dessous
+    # The predicted class on top, the membership probabilities below
     tagList(
       div(class = "rounded-4 p-4 mb-4 text-white",
           style = sprintf("background: %s;", cols[[cl]]),
@@ -1599,35 +1611,48 @@ server <- function(input, output, session) {
     )
   })
 
-  # Fichier de nouveaux individus
-  # Source des nouveaux individus : un fichier, ou l'exemple des manchots
-  pred_source <- reactiveVal("none")
-  observeEvent(input$new_file, pred_source("file"))
-  observeEvent(input$example_new, pred_source("example"))
+  # File of new observations (a file or the penguins example).
+  # Cleared at each new fit, so that a model is never applied
+  # to data prepared for another one
+  pred_df <- reactiveVal(NULL)
+  observeEvent(analysis(), pred_df(NULL))
 
-  new_data <- reactive({
-    df <- switch(pred_source(),
-      file = {
-        req(input$new_file)
-        read_data(input$new_file$datapath, input$new_file$name,
-                  input$sep, input$dec)
-      },
-      example = read_data(
-        system.file("extdata", "palmer_penguins_new.txt", package = "ldapred"),
-        "palmer_penguins_new.txt", "\t", "."),
-      req(FALSE)   # "none" : rien n'est encore chargé
-    )
+  # Keeps the new observations only if they contain all the
+  # explanatory variables of the model; otherwise, clear message
+  load_new <- function(df, message_erreur) {
     req(df)
-    df
+    manquantes <- setdiff(analysis()$vars, names(df))
+    if (length(manquantes) > 0) {
+      showNotification(paste0(message_erreur, " Colonnes manquantes : ",
+                              paste(manquantes, collapse = ", "), "."),
+                       type = "error", duration = NULL)
+      pred_df(NULL)
+    } else {
+      pred_df(df)
+    }
+  }
+
+  observeEvent(input$new_file, {
+    load_new(read_data(input$new_file$datapath, input$new_file$name,
+                       input$sep, input$dec),
+             "Le fichier ne contient pas toutes les variables du modèle.")
+  })
+  observeEvent(input$example_new, {
+    load_new(read_data(system.file("extdata", "palmer_penguins_new.txt",
+                                   package = "ldapred"),
+                       "palmer_penguins_new.txt", "\t", "."),
+             paste("L'exemple des 12 nouveaux manchots ne convient qu'à un",
+                   "modèle entraîné sur les manchots de Palmer."))
   })
 
-  # Prédictions du fichier (données + classe prédite + probabilités)
+  # Predictions of the file (data + predicted class + probabilities)
   pred_file <- reactive({
     a <- analysis()
-    nd <- new_data()
+    nd <- pred_df()
+    req(nd)
     res <- safe_run({
       pred <- a$model$predict(nd)
-      # suppressWarnings : les avertissements ont déjà été affichés par predict()
+      # suppressWarnings: the warnings have already been shown by predict()
       P <- suppressWarnings(a$model$predict_proba(nd))
       colnames(P) <- paste0("P(", colnames(P), ")")
       data.frame(nd, "Classe prédite" = pred, round(P, 3), check.names = FALSE)
@@ -1636,13 +1661,13 @@ server <- function(input, output, session) {
     res
   })
 
-  # Un fichier de prédiction a-t-il été traité avec succès ?
+  # Has a prediction file been processed successfully?
   output$has_pred_file <- reactive({
     isTRUE(tryCatch(nrow(pred_file()) > 0, error = function(e) FALSE))
   })
   outputOptions(output, "has_pred_file", suspendWhenHidden = FALSE)
 
-  # Avant le chargement : explication et colonnes attendues
+  # Before loading: explanation and expected columns
   output$pred_file_hint <- renderUI({
     a <- analysis()
     div(class = "d-flex flex-column align-items-center text-center text-body-secondary py-4",
@@ -1666,7 +1691,7 @@ server <- function(input, output, session) {
                       color = "white", fontWeight = "bold")
   })
 
-  # Téléchargement des prédictions (CSV compatible Excel français)
+  # Download of the predictions (CSV compatible with French Excel)
   output$download_pred <- downloadHandler(
     filename = function() "predictions.csv",
     content = function(file) {
@@ -1674,7 +1699,7 @@ server <- function(input, output, session) {
     }
   )
 
-    # Alerte stepwise : le seuil d'entrée doit être <= au seuil de maintien
+    # Stepwise alert: the significance level to enter must be <= the level to stay
   thresholds_ok <- reactive({
     input$selection != "stepwise" || input$alpha_in <= input$alpha_out
   })

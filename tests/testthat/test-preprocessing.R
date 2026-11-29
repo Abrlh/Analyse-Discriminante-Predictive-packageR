@@ -7,7 +7,7 @@ test_that("fit_transform removes incomplete rows and encodes categoricals", {
   d <- Preprocessor$new()
   expect_warning(res <- d$fit_transform(df_train), "1 row")
   expect_equal(res$rows, c(1, 2, 3, 5))
-  # Référence = modalité la plus fréquente ("vert", 2 fois sur 4)
+  # Reference = most frequent level ("vert", 2 times out of 4)
   expect_equal(colnames(res$Z), c("age", "couleur_bleu", "couleur_rouge"))
   expect_equal(res$Z[, "couleur_bleu"], c(1, 0, 0, 0))
   expect_equal(unname(d$kinds), c("numeric", "categorical"))
@@ -31,7 +31,7 @@ test_that("transform reapplies the training encoding", {
   expect_warning(expect_warning(res <- d$transform(new), "missing"), "jaune")
   expect_equal(res$rows, c(1, 2, 4))
   expect_equal(colnames(res$Z), c("age", "couleur_bleu", "couleur_rouge"))
-  expect_equal(unname(res$Z[2, ]), c(45, 0, 0))   # jaune -> référence (vert)
+  expect_equal(unname(res$Z[2, ]), c(45, 0, 0))   # jaune -> reference (vert)
 })
 
 test_that("transform fails when not fitted or incompatible", {

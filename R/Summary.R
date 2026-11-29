@@ -11,7 +11,7 @@
 #' @noRd
 wilks_test <- function(lambda, n, p, K) {
   q <- K - 1
-  # t vaut 1 dans les petits cas (p = 1 ou K = 2)
+  # t equals 1 in the small cases (p = 1 or K = 2)
   t <- if (p^2 + q^2 - 5 > 0) sqrt((p^2 * q^2 - 4) / (p^2 + q^2 - 5)) else 1
   w <- n - 1 - (p + K) / 2
   df1 <- p * q
@@ -50,11 +50,11 @@ confusion_accuracy <- function(y, pred) {
 #' @return A list with the p x p matrices `W` and `T`.
 #' @noRd
 scatter_W_T <- function(Z, y) {
-  nk <- tabulate(y, nlevels(y))                  # effectifs des classes
-  M <- rowsum(Z, y) / nk                         # K x p : moyennes des classes
-  W <- crossprod(Z - M[as.integer(y), , drop = FALSE])   # intra-classe
-  g <- colSums(Z) / nrow(Z)                      # moyenne globale
-  B <- crossprod(sweep(M, 2, g) * sqrt(nk))      # inter-classe
+  nk <- tabulate(y, nlevels(y))                  # class sizes
+  M <- rowsum(Z, y) / nk                         # K x p: class means
+  W <- crossprod(Z - M[as.integer(y), , drop = FALSE])   # within-class
+  g <- colSums(Z) / nrow(Z)                      # overall mean
+  B <- crossprod(sweep(M, 2, g) * sqrt(nk))      # between-class
   list(W = W, T = W + B)
 }
 
@@ -79,46 +79,46 @@ Summary <- R6::R6Class("Summary",
     #' @param lda Fitted LDA object.
     initialize = function(Z, y, pred, lda) {
 
-      # Évaluation globale : qualité du classement (apprentissage)
+      # Global evaluation: quality of the classification (training data)
       ca <- confusion_accuracy(y, pred)
       private$.confusion <- ca$confusion
       private$.accuracy <- ca$accuracy
 
-      # Coefficients des fonctions de classement, fournis par la LDA
+      # Coefficients of the classification functions, given by the LDA
       private$.coefficients <- lda$coefficients
 
-      # Évaluation globale et pertinence des variables (lambda de Wilks).
-      # W et T : matrices de dispersion intra-classe et totale.
+      # Global evaluation and relevance of the variables (Wilks' lambda).
+      # W and T: within-class and total scatter matrices.
       vars <- colnames(Z)
       n <- nrow(Z)
       p <- length(vars)
       K <- nlevels(y)
 
-      # Les tests de Wilks demandent n - K >= p (W inversible). En grande
-      # dimension, ils ne sont pas calculés (NULL) plutôt que faux.
+      # Wilks' tests need n - K >= p (W invertible). In high dimension,
+      # they are not computed (NULL) rather than wrong.
       if (n - K >= p) {
         WT <- scatter_W_T(Z, y)
 
-        # Décompositions de Cholesky (W = R'R) : elles donnent à la fois les
-        # déterminants et les inverses, sans les recalculer. Si W ou T n'est
-        # pas définie positive (variables colinéaires), on renonce aux tests.
+        # Cholesky decompositions (W = R'R): they give both the determinants
+        # and the inverses, without computing them again. If W or T is not
+        # positive definite (collinear variables), the tests are skipped.
         RW <- tryCatch(chol(WT$W), error = function(e) NULL)
         RT <- tryCatch(chol(WT$T), error = function(e) NULL)
         if (is.null(RW) || is.null(RT)) return(invisible(NULL))
 
-        # Test global : lambda de Wilks = det(W) / det(T), puis F de Rao.
-        # det(W) = (produit de la diagonale de R)^2, calculé en logarithme.
+        # Global test: Wilks' lambda = det(W) / det(T), then Rao's F.
+        # det(W) = (product of the diagonal of R)^2, computed on the log scale.
         lambda <- exp(2 * (sum(log(diag(RW))) - sum(log(diag(RT)))))
         private$.wilks <- wilks_test(lambda, n, p, K)
 
-        # Pertinence : ce que chaque variable apporte en plus de toutes les autres.
-        # Formule directe : lambda partiel de j = (T^-1)_jj / (W^-1)_jj, car
-        # det(W) / det(W sans j) = 1 / (W^-1)_jj (idem pour T). Une seule
-        # inversion de W et de T pour toutes les variables (ordre p^3), au lieu
-        # de deux déterminants par variable (ordre p^4).
+        # Relevance: what each variable adds to all the others.
+        # Direct formula: partial lambda of j = (T^-1)_jj / (W^-1)_jj, since
+        # det(W) / det(W without j) = 1 / (W^-1)_jj (same for T). A single
+        # inversion of W and of T for all the variables (order p^3), instead
+        # of two determinants per variable (order p^4).
         lambda_p <- diag(chol2inv(RT)) / diag(chol2inv(RW))
         df1 <- K - 1
-        df2 <- n - K - (p - 1)   # p - 1 autres variables dans le modèle
+        df2 <- n - K - (p - 1)   # p - 1 other variables in the model
         F_stat <- (df2 / df1) * (1 - lambda_p) / lambda_p
         private$.variable_tests <- data.frame(
           variable = vars, lambda_partial = lambda_p,
@@ -169,11 +169,11 @@ Summary <- R6::R6Class("Summary",
   ),
 
   private = list(
-    .confusion = NULL,      # matrice de confusion
-    .accuracy = NULL,       # taux de bonne classification
-    .coefficients = NULL,   # coefficients des fonctions de classement
-    .wilks = NULL,          # test global : lambda de Wilks + F de Rao
-    .variable_tests = NULL  # pertinence de chaque variable
+    .confusion = NULL,      # confusion matrix
+    .accuracy = NULL,       # accuracy
+    .coefficients = NULL,   # coefficients of the classification functions
+    .wilks = NULL,          # global test: Wilks' lambda + Rao's F
+    .variable_tests = NULL  # relevance of each variable
   ),
 
   active = list(

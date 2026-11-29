@@ -26,7 +26,7 @@ Preprocessor <- R6::R6Class("Preprocessor",
     #'   rows of `X` that were kept).
     fit_transform = function(X) {
 
-      # 1. On garde uniquement les lignes complètes (sans NA)
+      # 1. Only the complete rows (without NA) are kept
       rows <- which(stats::complete.cases(X))
       n_removed <- nrow(X) - length(rows)
       if (n_removed > 0) {
@@ -35,17 +35,17 @@ Preprocessor <- R6::R6Class("Preprocessor",
       }
       X <- X[rows, , drop = FALSE]
 
-      # 2. On mémorise le genre de chaque variable (numeric / categorical)
+      # 2. The kind of each variable is stored (numeric / categorical)
       private$.kinds <- vapply(X, column_kind, character(1))
 
-      # 3. On mémorise les modalités vues à l'apprentissage (pour signaler
-      #    les modalités inconnues en prédiction)
+      # 3. The levels seen in the fit are stored (to report unknown
+      #    levels at prediction time)
       cat_vars <- names(private$.kinds)[private$.kinds == "categorical"]
       private$.levels <- lapply(X[cat_vars], function(col) {
         levels(droplevels(as.factor(col)))
       })
 
-      # 4. Encodage par CategoricalEncoder (appris ici, réutilisé en prédiction)
+      # 4. Encoding by CategoricalEncoder (learnt here, reused for prediction)
       Z <- private$.encoder$fit_transform(X)
       private$.feature_names <- colnames(Z)
       private$.is_fitted <- TRUE
@@ -59,16 +59,16 @@ Preprocessor <- R6::R6Class("Preprocessor",
     #'   (indices of the rows of `X` that could be encoded).
     transform = function(X) {
 
-      # 1. L'objet doit avoir été entraîné
+      # 1. The object must be fitted
       check_fitted(private$.is_fitted)
 
-      # 2. Mêmes variables et même genre qu'au fit
+      # 2. Same variables and same kinds as in the fit
       check_compatible(X, private$.kinds)
 
-      # 3. On garde les variables du fit, dans l'ordre du fit
+      # 3. The variables of the fit are kept, in the order of the fit
       X <- X[names(private$.kinds)]
 
-      # 4. Lignes complètes uniquement (les autres auront une prédiction NA)
+      # 4. Complete rows only (the others will get an NA prediction)
       rows <- which(stats::complete.cases(X))
       n_na <- nrow(X) - length(rows)
       if (n_na > 0) {
@@ -77,8 +77,8 @@ Preprocessor <- R6::R6Class("Preprocessor",
       }
       X <- X[rows, , drop = FALSE]
 
-      # 5. Modalités jamais vues à l'apprentissage : signalées à l'utilisateur
-      #    (l'encodeur les code comme "other" s'il existe, sinon la référence)
+      # 5. Levels never seen in the fit are reported to the user
+      #    (the encoder codes them as "other" if it exists, else as the reference)
       enc_levels <- private$.encoder$levels
       for (v in names(private$.levels)) {
         unknown <- setdiff(unique(as.character(X[[v]])), private$.levels[[v]])
@@ -92,16 +92,16 @@ Preprocessor <- R6::R6Class("Preprocessor",
         }
       }
 
-      # 6. Même encodage qu'au fit
+      # 6. Same encoding as in the fit
       list(Z = private$.encoder$transform(X), rows = rows)
     }
   ),
 
   private = list(
-    .encoder = NULL,        # objet CategoricalEncoder (encodage appris)
-    .kinds = NULL,          # genre de chaque variable du fit
-    .levels = NULL,         # modalités vues à l'apprentissage
-    .feature_names = NULL,  # noms des colonnes de la matrice codée
+    .encoder = NULL,        # CategoricalEncoder object (learnt encoding)
+    .kinds = NULL,          # kind of each variable of the fit
+    .levels = NULL,         # levels seen in the fit
+    .feature_names = NULL,  # column names of the encoded matrix
     .is_fitted = FALSE
   ),
 

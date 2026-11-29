@@ -16,7 +16,7 @@
 #' @export
 run_app <- function(...) {
 
-  # Les paquets de l'appli sont seulement suggérés : on vérifie leur présence
+  # The packages of the app are only suggested: check that they are installed
   pkgs <- c("shiny", "bslib", "bsicons", "DT", "readxl")
   installed <- vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)
   if (!all(installed)) {
@@ -25,7 +25,7 @@ run_app <- function(...) {
          ". Install them with install.packages().", call. = FALSE)
   }
 
-  # Dossier de l'appli dans le package installé (copie de inst/app)
+  # Folder of the app in the installed package (copy of inst/app)
   app_dir <- system.file("app", package = "ldapred")
   if (app_dir == "") {
     stop("Could not find the application directory. ",

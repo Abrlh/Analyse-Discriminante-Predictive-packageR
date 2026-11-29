@@ -8,13 +8,13 @@
 #' @noRd
 check_X <- function(X) {
 
-  # 1. X doit être un dataframe
+  # 1. X must be a data frame
   if (!is.data.frame(X)) {
     stop("`X` must be a data.frame, not an object of class '",
          class(X)[1], "'.", call. = FALSE)
   }
 
-  # 2. X ne doit pas être vide
+  # 2. X must not be empty
   if (nrow(X) == 0) {
     stop("`X` has no rows.", call. = FALSE)
   }
@@ -22,12 +22,12 @@ check_X <- function(X) {
     stop("`X` has no columns.", call. = FALSE)
   }
 
-  # 3. Les noms de colonnes doivent exister et être uniques
+  # 3. Column names must exist and be unique
   if (any(names(X) == "") || anyDuplicated(names(X)) > 0) {
     stop("All columns of `X` must have unique, non-empty names.", call. = FALSE)
   }
 
-  # 4. Chaque colonne doit être numérique, facteur, caractère ou logique
+  # 4. Each column must be numeric, factor, character or logical
   ok_type <- vapply(X, function(col) {
     is.numeric(col) || is.factor(col) || is.character(col) || is.logical(col)
   }, logical(1))
@@ -54,25 +54,25 @@ check_X <- function(X) {
 #' @noRd
 check_y <- function(y, X) {
 
-  # 1. y doit être un factor
+  # 1. y must be a factor
   if (!is.factor(y)) {
     stop("`y` must be a factor, not an object of class '", class(y)[1], "'. ",
          "Use `as.factor(y)` to convert it.", call. = FALSE)
   }
 
-  # 2. y doit avoir autant de valeurs que X a de lignes
+  # 2. y must have as many values as X has rows
   if (length(y) != nrow(X)) {
     stop("`y` has ", length(y), " values but `X` has ", nrow(X), " rows. ",
          "They must have the same length.", call. = FALSE)
   }
 
-  # 3. y ne doit pas contenir de valeurs manquantes
+  # 3. y must not contain missing values
   if (anyNA(y)) {
     stop("`y` contains ", sum(is.na(y)), " missing value(s). ",
          "Remove these observations before fitting.", call. = FALSE)
   }
 
-  # 4. Au moins 2 classes réellement présentes (et pas seulement déclarées)
+  # 4. At least 2 classes actually present (not only declared)
   n_classes <- length(unique(y))
   if (n_classes < 2) {
     stop("`y` must contain at least 2 different classes, found ",
@@ -93,11 +93,11 @@ check_y <- function(y, X) {
 #' @noRd
 check_class_sizes <- function(y, min_size = 2) {
 
-  # Effectifs par classe (uniquement les classes présentes)
+  # Class sizes (present classes only)
   sizes <- table(droplevels(y))
   small <- sizes[sizes < min_size]
 
-  # Avertissement (non bloquant) pour les classes trop petites
+  # Warning (non-blocking) for classes that are too small
   if (length(small) > 0) {
     warning("The following class(es) have fewer than ", min_size,
             " observations: ",
@@ -120,7 +120,7 @@ check_class_sizes <- function(y, min_size = 2) {
 #' @noRd
 check_dimensions <- function(n, p, K) {
 
-  # W est de rang au plus n - K : elle n'est pas inversible si n - K < p
+  # W has rank at most n - K: it is not invertible if n - K < p
   if (n - K < p) {
     stop("Not enough observations: n - K = ", n - K, " but p = ", p,
          " variables (after encoding). The within-class covariance matrix ",
@@ -142,14 +142,14 @@ check_dimensions <- function(n, p, K) {
 #' @noRd
 check_constant <- function(X) {
 
-  # Une colonne est constante si toutes ses valeurs (hors NA) sont égales à
-  # la première. Plus rapide que unique(), qui trie toutes les valeurs.
+  # A column is constant if all its values (except NA) are equal to the
+  # first one. Faster than unique(), which sorts all the values.
   is_const <- vapply(X, function(col) {
     v <- col[!is.na(col)]
     length(v) == 0 || all(v == v[1])
   }, logical(1))
 
-  # Arrêt en nommant les colonnes concernées
+  # Stops, naming the columns concerned
   if (any(is_const)) {
     stop("The following column(s) of `X` are constant: ",
          paste(names(X)[is_const], collapse = ", "),
@@ -181,7 +181,7 @@ column_kind <- function(col) {
 #' @noRd
 check_fitted <- function(is_fitted) {
 
-  # Le modèle doit avoir été entraîné avant predict / summary
+  # The model must be fitted before predict / summary
   if (!isTRUE(is_fitted)) {
     stop("The model is not fitted yet. Call `$fit(X, y)` first.", call. = FALSE)
   }
@@ -202,14 +202,14 @@ check_fitted <- function(is_fitted) {
 #' @noRd
 check_compatible <- function(X, train_kinds) {
 
-  # 1. Toutes les variables du fit doivent être présentes
+  # 1. All the variables of the fit must be present
   missing_vars <- setdiff(names(train_kinds), names(X))
   if (length(missing_vars) > 0) {
     stop("The following variable(s) used for fitting are missing from `X`: ",
          paste(missing_vars, collapse = ", "), ".", call. = FALSE)
   }
 
-  # 2. Chaque variable doit être du même genre (numérique ou catégorielle) qu'à l'apprentissage
+  # 2. Each variable must be of the same kind (numeric or categorical) as in the fit
   new_kinds <- vapply(X[names(train_kinds)], column_kind, character(1))
   wrong <- names(train_kinds)[new_kinds != train_kinds]
   if (length(wrong) > 0) {

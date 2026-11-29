@@ -49,7 +49,7 @@ options below; both end with the same check
 ```r
 install.packages("remotes")
 remotes::install_github("Abrlh/Analyse-Discriminante-Predictive-packageR",
-                        dependencies = TRUE)
+                        dependencies = TRUE, upgrade = "never")
 ```
 
 `dependencies = TRUE` also installs the packages used by the Shiny

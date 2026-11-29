@@ -1,0 +1,7 @@
+\contentsline {algorithm}{\numberline {1}{\ignorespaces Ajustement du modèle LDA (\textsc {fit})}}{3}{algorithm.1}%
+\contentsline {algorithm}{\numberline {2}{\ignorespaces Prédiction (\textsc {scores}, \textsc {predict\_proba}, \textsc {predict})}}{4}{algorithm.2}%
+\contentsline {algorithm}{\numberline {3}{\ignorespaces Ajustement d'une sélection de variables (\textsc {fit})}}{4}{algorithm.3}%
+\contentsline {algorithm}{\numberline {4}{\ignorespaces Meilleure variable à ajouter (\textsc {Ajout})}}{4}{algorithm.4}%
+\contentsline {algorithm}{\numberline {5}{\ignorespaces Pire variable à retirer (\textsc {Retrait})}}{4}{algorithm.5}%
+\contentsline {algorithm}{\numberline {6}{\ignorespaces Estimation de $W$ dans \textsc {LDA\_classic}}}{5}{algorithm.6}%
+\contentsline {algorithm}{\numberline {7}{\ignorespaces Estimation de $W$ dans \textsc {LDA\_high\_dim} (shrinkage)}}{5}{algorithm.7}%

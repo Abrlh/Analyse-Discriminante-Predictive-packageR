@@ -1,0 +1,42 @@
+Nous nous appuyons sur \cite{rakotomalala_pratique_adl} et sur la procédure STEPDISC de SAS~\cite{sas_stepdisc} : les variables sont choisies selon le lambda de Wilks et le test du F partiel.
+
+\paragraph{Notation}
+\begin{center}
+	\small
+	\begin{tabular}{@{}lp{0.30\linewidth}lp{0.42\linewidth}@{}}
+		$S$                        & ensemble des variables sélectionnées & $T$                          & matrice de dispersion totale \\
+		$q$                        & nombre de variables de $S$           & $W$                          & matrice de dispersion intra-classes \\
+		$j$                        & variable candidate                   & $\Lambda$                    & lambda de Wilks \\
+		$\overline{x}$             & vecteur moyenne de tous les individus & $\Lambda_p$                 & lambda de Wilks partiel \\
+		$\alpha_e$, $\alpha_s$     & seuils d'entrée et de sortie         & $w_{jj}$, $W_{jS}$, $W_{SS}$ & terme diagonal, ligne et bloc de $W$ restreints à $j$ et $S$ (de même pour $T$) \\
+	\end{tabular}
+\end{center}
+
+\paragraph{Critère de sélection}
+\begin{align*}
+	\Lambda(S)         &= \frac{\det W_{SS}}{\det T_{SS}} \\
+	\Lambda_p(j \mid S) &= \frac{\Lambda(S \cup \{j\})}{\Lambda(S)} \\
+	F                  &= \frac{n - K - q}{K - 1} \cdot \frac{1 - \Lambda_p}{\Lambda_p} \sim \mathcal{F}(K - 1,\, n - K - q)
+\end{align*}
+avec
+\[
+T = \sum_{i=1}^{n} (x_i - \overline{x})^T (x_i - \overline{x}), \qquad
+W = \sum_{k=1}^{K} \sum_{i \in y_k} (x_i - \overline{x}_k)^T (x_i - \overline{x}_k)
+\]
+Plus $\Lambda$ est proche de 0, mieux les variables séparent les classes.
+
+\paragraph{Calcul sans déterminant}
+\begin{align*}
+	&\text{ajout :}                       & \Lambda_p(j \mid S)              &= \frac{w_{jj} - W_{jS} W_{SS}^{-1} W_{jS}^T}{t_{jj} - T_{jS} T_{SS}^{-1} T_{jS}^T} \\
+	&\text{retrait :}                     & \Lambda_p(j \mid S \setminus \{j\}) &= \frac{(T_{SS}^{-1})_{jj}}{(W_{SS}^{-1})_{jj}} \\
+	&\text{ANOVA } (S = \emptyset) \text{ :} & \Lambda_p(j)                   &= \frac{w_{jj}}{t_{jj}}
+\end{align*}
+Pour un retrait, $q = |S| - 1$ ; pour l'ANOVA, $q = 0$. Une variable dont le dénominateur de l'ajout est inférieur à $10^{-8}\, t_{jj}$ est ignorée (variable constante ou colinéaire).
+
+\paragraph{Méthodes}
+\begin{itemize}
+	\item Forward : à partir de $S = \emptyset$, on ajoute la variable de plus grand $F$ tant que sa p-value est $\le \alpha_e$.
+	\item Backward : à partir de toutes les variables, on retire celle de plus petit $F$ tant que sa p-value est $> \alpha_s$.
+	\item Stepwise : à chaque étape, un ajout puis un retrait.
+	\item ANOVA : on garde les variables dont la p-value est $\le \alpha_e$, triées par $F$ décroissant, en se limitant éventuellement aux $m$ premières.
+\end{itemize}

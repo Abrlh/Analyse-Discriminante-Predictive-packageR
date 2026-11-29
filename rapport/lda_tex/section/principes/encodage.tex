@@ -1,0 +1,42 @@
+\paragraph{Notation}
+La sélection de variables et la LDA travaillent sur des variables quantitatives. Elles calculent les matrices $W$ et $T$, puis les inversent. Les variables catégorielles doivent donc être transformées en colonnes numériques, sans modifier ni la sélection ni la LDA.
+
+\paragraph{Notation}
+\begin{center}
+	\small
+	\begin{tabular}{@{}lp{0.36\linewidth}lp{0.36\linewidth}@{}}
+		$x_{\cdot j}$ & variable catégorielle $j$                & $r_j$       & modalité de référence de $j$ \\
+		$K_j$         & nombre de modalités de $j$               & $f_m$       & fréquence observée de la modalité $m$ \\
+		$z_{im}$      & indicatrice de la modalité $m$ pour $i$  & $f_{\min}$  & fréquence minimale d'une modalité \\
+	\end{tabular}
+\end{center}
+
+\paragraph{Codage disjonctif à $K_j - 1$ indicatrices}
+Chaque modalité $m$ de $j$, sauf la référence $r_j$, donne une colonne
+\[
+z_{im} = \begin{cases} 1 & \text{si } x_{ij} = m \\ 0 & \text{sinon} \end{cases}
+\qquad m \neq r_j
+\]
+Un individu de la modalité de référence a toutes ses indicatrices à 0.
+
+\paragraph{Pourquoi $K_j - 1$ et non $K_j$}
+Avec les $K_j$ indicatrices, on a $\sum_{m=1}^{K_j} z_{im} = 1$ pour tout $i$, donc après centrage $\sum_{m=1}^{K_j} (z_{im} - \overline{z}_m) = 0$ : les colonnes sont colinéaires, $W$ et $T$ ne sont plus inversibles, et la LDA échoue au calcul de $W^{-1}$. Retirer une modalité suffit à lever la colinéarité, sans perte d'information~\cite[p.~76]{rakotomalala_pratique_adl}.
+
+\paragraph{Choix de la référence}
+Nous prenons la modalité la plus fréquente : $r_j = \arg\max_m f_m$. Changer de référence revient à appliquer aux colonnes une transformation affine inversible : l'espace engendré, le $\Lambda$ de Wilks de l'ensemble des colonnes et les prédictions de la LDA ne changent pas. Le choix de la référence n'a donc pas d'impact sur la qualité prédictive~\cite[p.~76]{rakotomalala_pratique_adl}. Seul le chemin de la sélection stepwise peut varier, car les $F$ partiels d'une modalité dépendent de la référence.
+
+\paragraph{Garde-fous}
+\begin{itemize}
+	\item Modalités rares : si au moins deux modalités ont $f_m < f_{\min}$, elles sont regroupées en une modalité \texttt{other}. Une indicatrice presque toujours nulle a une variance quasi nulle et rend $W$ mal conditionnée.
+	\item Colonnes constantes : une variable numérique de variance nulle, ou une variable catégorielle à une seule modalité, est ignorée.
+	\item Ordre des colonnes : il est fixé à l'apprentissage, car la LDA lit les colonnes par position en prédiction.
+	\item Modalité inconnue en prédiction : elle est codée \texttt{other} si cette modalité existe, sinon comme la référence.
+\end{itemize}
+
+\paragraph{Alternatives écartées}
+\begin{itemize}
+	\item DISQUAL : une ACM sur les variables catégorielles, puis une LDA sur les facteurs. Elle demande d'implémenter une ACM et de choisir le nombre de facteurs ce qui aurait demandé plus de temps pour être mise en place, pour un gain de performances assez minime d'après \cite[p.~86]{rakotomalala_pratique_adl}.
+	\item Encodage par la cible (moyenne de $y$ par modalité) : il utilise $y$ pour construire $X$, d'où un risque de fuite d'information et de sur-apprentissage.
+	\item Group2Vec~\cite{cerliani_group2vec} : il demande un modèle supplémentaire et donne des colonnes moins interprétables.
+\end{itemize}
+Le codage $K_j - 1$ est le seul qui donne une matrice numérique directement utilisable par la sélection et par la LDA, sans modifier leur code. En contrepartie, la sélection porte sur des modalités et non sur des variables entières.
